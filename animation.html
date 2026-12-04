@@ -2,10 +2,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Isolo Mysteries | Living Mzansi</title>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Isolo Mysteries | Living Mzansi V7</title>
 
 <style>
 
@@ -24,16 +26,16 @@ body {
     background: var(--navy);
     color: white;
     font-family: Arial, sans-serif;
+    text-align: center;
 }
 
 main {
     max-width: 1400px;
     margin: auto;
-    padding: 30px 18px;
+    padding: 30px 16px;
 }
 
 .brand {
-    text-align: center;
     color: var(--gold);
     font-size: 12px;
     font-weight: bold;
@@ -42,38 +44,34 @@ main {
 
 h1 {
     font-family: Georgia, serif;
+    font-size: clamp(36px, 6vw, 68px);
     color: var(--gold);
-    font-size: clamp(38px, 7vw, 70px);
-    text-align: center;
     margin: 20px 0 10px;
 }
 
 .subtitle {
     color: var(--muted);
-    text-align: center;
     line-height: 1.8;
     margin-bottom: 25px;
 }
 
-.stage {
+#stage {
     position: relative;
-    overflow: hidden;
     border-radius: 18px;
+    overflow: hidden;
+    background: var(--navy);
     border: 1px solid #ffffff25;
     box-shadow: 0 20px 70px #0006;
-    background: #102632;
 }
 
-#originalImage {
+canvas, img {
+    width: 100%;
+    height: auto;
     display: block;
-    width: 100%;
-    height: auto;
 }
 
-#scene {
-    display: none;
-    width: 100%;
-    height: auto;
+[hidden] {
+    display: none !important;
 }
 
 .live {
@@ -83,28 +81,29 @@ h1 {
     padding: 10px 14px;
     border-radius: 30px;
     background: #071b28dd;
+    color: var(--gold);
     font-size: 10px;
     letter-spacing: 2px;
-    color: var(--gold);
     pointer-events: none;
 }
 
 .controls {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
+    flex-wrap: wrap;
     gap: 10px;
-    margin-top: 20px;
+    margin: 20px 0;
 }
 
 button, select {
     background: #102e3a;
-    border: 1px solid #f5cb7660;
     color: white;
+    border: 1px solid #f5cb7660;
     border-radius: 12px;
-    padding: 14px 20px;
-    cursor: pointer;
+    padding: 14px 18px;
+    font: inherit;
     font-size: 14px;
+    cursor: pointer;
     touch-action: manipulation;
 }
 
@@ -118,54 +117,32 @@ button:hover {
     font-weight: bold;
 }
 
-.timeline {
-    margin: 20px auto;
-    max-width: 800px;
-}
-
-.track {
-    height: 5px;
-    background: #ffffff20;
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-#progress {
-    width: 0%;
-    height: 100%;
-    background: var(--gold);
-}
-
-.time {
-    display: flex;
-    justify-content: space-between;
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 10px;
+progress {
+    width: 90%;
+    height: 6px;
+    accent-color: var(--gold);
+    margin: 25px 0 5px;
 }
 
 .speed-control {
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 20px;
+    margin: 20px 0;
     color: var(--muted);
     font-size: 13px;
 }
 
 #status {
-    text-align: center;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.7;
-    white-space: pre-line;
 }
 
 .back {
     display: block;
-    text-align: center;
     color: var(--gold);
     text-decoration: none;
     margin-top: 25px;
@@ -173,29 +150,27 @@ button:hover {
 }
 
 footer {
-    text-align: center;
+    margin-top: 40px;
     color: var(--muted);
     font-size: 10px;
     letter-spacing: 3px;
-    margin-top: 40px;
 }
 
-.stage:fullscreen {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+#stage:fullscreen {
+    display: grid;
+    place-items: center;
     background: black;
     border-radius: 0;
 }
 
-.stage:fullscreen canvas,
-.stage:fullscreen img {
-    max-width: 100%;
+#stage:fullscreen canvas,
+#stage:fullscreen img {
     max-height: 100vh;
     object-fit: contain;
 }
 
 </style>
+
 </head>
 
 <body>
@@ -210,18 +185,23 @@ footer {
 
     <p class="subtitle">
         The Great Mzansi Adventure<br>
-        A world waiting to come alive.
+        Living Landscapes Edition
     </p>
 
-    <div class="stage" id="stage">
+    <div id="stage">
 
         <img
-            id="originalImage"
+            id="original"
             src="./puzzle.png"
             alt="The Great Mzansi Adventure"
         >
 
-        <canvas id="scene"></canvas>
+        <canvas
+            id="scene"
+            width="1491"
+            height="1055"
+            hidden>
+        </canvas>
 
         <div class="live" id="liveLabel">
             LIVING WORLD
@@ -229,22 +209,15 @@ footer {
 
     </div>
 
-    <div class="timeline">
-
-        <div class="track">
-            <div id="progress"></div>
-        </div>
-
-        <div class="time">
-            <span id="currentTime">0:00</span>
-            <span id="totalTime">0:15</span>
-        </div>
-
-    </div>
+    <progress
+        id="progress"
+        max="24"
+        value="0">
+    </progress>
 
     <div class="controls">
 
-        <button class="primary" id="pause">
+        <button id="pause" class="primary">
             Pause
         </button>
 
@@ -256,7 +229,7 @@ footer {
             Compare Original
         </button>
 
-        <button id="fullscreen">
+        <button id="full">
             Full Screen
         </button>
 
@@ -271,23 +244,23 @@ footer {
         <select id="speed">
 
             <option value="1">
-                Cinematic — 1×
+                1× Cinematic
             </option>
 
             <option value="1.3">
-                Natural — 1.3×
+                1.3× Natural
             </option>
 
             <option value="1.6" selected>
-                Swift — 1.6×
+                1.6× Swift
             </option>
 
             <option value="2">
-                Dynamic — 2×
+                2× Dynamic
             </option>
 
             <option value="2.5">
-                Adventure — 2.5×
+                2.5× Adventure
             </option>
 
         </select>
@@ -310,650 +283,256 @@ footer {
 
 </main>
 
+<script src="./living-engine.js?v=7"></script>
+
 <script>
 
 "use strict";
 
-/* =====================================
-   LIVING MZANSI V6
-   SWIFT MOTION EDITION
-===================================== */
+const $ = id => document.getElementById(id);
 
-const canvas = document.getElementById("scene");
+const canvas = $("scene");
 
-const ctx = canvas.getContext("2d", {
-    alpha: false
-});
-
-const originalImage =
-    document.getElementById("originalImage");
-
-const status =
-    document.getElementById("status");
-
-const liveLabel =
-    document.getElementById("liveLabel");
-
-const duration = 24;
-
-let playbackSpeed = 1.6;
-
-let master = null;
-
-let layers = [];
-
-let paused = false;
-
-let compare = false;
-
-let ready = false;
+const ctx = canvas.getContext("2d");
 
 let animationTime = 0;
 
 let lastFrame = 0;
 
+let paused = false;
+
+let compare = false;
+
 let dirty = true;
 
-let frameRequest = null;
+let engineReady = false;
+
+let playbackSpeed = 1.6;
+
+const duration = 24;
 
 /* =====================================
-   IMAGE LOADING
+   MAIN ANIMATION LOOP
 ===================================== */
 
-function fetchImage(path) {
+function frame(now) {
 
-    return new Promise(resolve => {
+    requestAnimationFrame(frame);
 
-        const img = new Image();
+    const delta = lastFrame
+        ? (now - lastFrame) / 1000
+        : 0;
 
-        img.onload = () => resolve(img);
+    lastFrame = now;
 
-        img.onerror = () => resolve(null);
+    const engine = window.LivingMzansi;
 
-        img.src = path;
-
-    });
-}
-
-async function findImage(filename) {
-
-    const paths = [
-        "./" + filename,
-        "./assets/" + filename
-    ];
-
-    for (const path of paths) {
-
-        const image = await fetchImage(path);
-
-        if (image) {
-
-            console.log("Loaded:", path);
-
-            return image;
-        }
-    }
-
-    console.warn("Missing:", filename);
-
-    return null;
-}
-
-/* =====================================
-   SMOOTH MOVEMENT
-===================================== */
-
-function smooth(value) {
-
-    value = Math.max(
-        0,
-        Math.min(1, value)
-    );
-
-    return value * value * (3 - 2 * value);
-}
-
-function pulse(t, a, b, c, d) {
-
-    return smooth((t - a) / (b - a)) *
-        (1 - smooth((t - c) / (d - c)));
-}
-
-/* =====================================
-   INITIALISE ARTWORK
-===================================== */
-
-async function initialise() {
-
-    master = await findImage("master.png");
-
-    if (!master) {
-
-        master = await findImage("puzzle.png");
-    }
-
-    if (!master) {
-
-        status.textContent =
-            "Original artwork could not be loaded.";
+    if (!engine || !engine.isReady()) {
 
         return;
     }
 
-    canvas.width = master.naturalWidth;
+    if (!engineReady) {
 
-    canvas.height = master.naturalHeight;
+        engineReady = true;
 
-    ctx.imageSmoothingEnabled = true;
+        $("status").textContent =
+            engine.hasCableCar()
+                ? "Living Landscapes • Cable car active"
+                : "Living Landscapes • Cable car assets missing";
 
-    ctx.imageSmoothingQuality = "high";
-
-    ctx.drawImage(master, 0, 0);
-
-    canvas.style.display = "block";
-
-    originalImage.style.display = "none";
-
-    ready = true;
-
-    const images = await Promise.all([
-
-        findImage("lion.png"),
-
-        findImage("elephant.png"),
-
-        findImage("boy.png")
-
-    ]);
-
-    layers = [
-
-        {
-            name: "Lion",
-            image: images[0],
-            x: 959,
-            y: 481,
-            timing: [6, 8, 10, 13]
-        },
-
-        {
-            name: "Elephant",
-            image: images[1],
-            x: 822,
-            y: 271,
-            timing: [1, 3, 5, 8]
-        },
-
-        {
-            name: "Boy",
-            image: images[2],
-            x: 0,
-            y: 492,
-            timing: [3, 5, 10, 14]
-        }
-
-    ];
-
-    const loaded = layers.filter(
-        layer => layer.image
-    );
-
-    const missing = layers.filter(
-        layer => !layer.image
-    );
-
-    status.textContent =
-        "Living Mzansi • Swift Motion Edition\n" +
-        "Animation assets loaded: " +
-        loaded.length + "/3";
-
-    if (missing.length) {
-
-        status.textContent +=
-            "\nMissing: " +
-            missing.map(
-                layer => layer.name
-            ).join(", ");
+        dirty = true;
     }
-
-    animationTime = 0;
-
-    lastFrame = 0;
-
-    dirty = true;
-
-    updateTimeline();
-
-    scheduleFrame();
-}
-
-/* =====================================
-   CHARACTER ANIMATION
-===================================== */
-
-function animateCharacters(t) {
-
-    const sx = canvas.width / 1491;
-
-    const sy = canvas.height / 1055;
-
-    for (const layer of layers) {
-
-        if (!layer.image) continue;
-
-        const opacity = pulse(
-            t,
-            ...layer.timing
-        );
-
-        if (opacity <= 0.001) continue;
-
-        ctx.globalAlpha = opacity;
-
-        ctx.drawImage(
-
-            layer.image,
-
-            layer.x * sx,
-
-            layer.y * sy,
-
-            layer.image.naturalWidth * sx,
-
-            layer.image.naturalHeight * sy
-
-        );
-    }
-
-    ctx.globalAlpha = 1;
-}
-
-/* =====================================
-   SWIFT OCEAN MOVEMENT
-===================================== */
-
-function animateOcean(t) {
-
-    const sx = canvas.width / 1491;
-
-    const sy = canvas.height / 1055;
-
-    ctx.save();
-
-    ctx.scale(sx, sy);
-
-    ctx.beginPath();
-
-    ctx.moveTo(1190, 347);
-
-    ctx.lineTo(1491, 331);
-
-    ctx.lineTo(1491, 410);
-
-    ctx.lineTo(1320, 390);
-
-    ctx.closePath();
-
-    ctx.clip();
-
-    for (let y = 330; y < 420; y += 3) {
-
-        const displacement =
-            2 * Math.sin(
-                y * 0.14 +
-                t * Math.PI * 2 / 3
-            );
-
-        ctx.drawImage(
-
-            master,
-
-            1170 * sx,
-
-            y * sy,
-
-            321 * sx,
-
-            3 * sy,
-
-            1170 + displacement,
-
-            y,
-
-            321,
-
-            3
-
-        );
-    }
-
-    ctx.restore();
-}
-
-/* =====================================
-   JOHANNESBURG CITY LIGHTS
-===================================== */
-
-function animateCity(t) {
-
-    const sx = canvas.width / 1491;
-
-    const sy = canvas.height / 1055;
-
-    ctx.save();
-
-    ctx.scale(sx, sy);
-
-    ctx.fillStyle = "#ffe29a";
-
-    ctx.globalAlpha =
-        0.28 * (
-            1 - Math.cos(
-                t * Math.PI * 2 / 24
-            )
-        );
-
-    for (let y = 151; y < 242; y += 7) {
-
-        for (let x = 819; x < 852; x += 7) {
-
-            if ((x + y) % 3 !== 0) {
-
-                ctx.fillRect(
-                    x, y, 3, 2
-                );
-            }
-        }
-    }
-
-    ctx.restore();
-}
-
-/* =====================================
-   PLAYBACK TIMELINE
-===================================== */
-
-function formatTime(seconds) {
-
-    const minutes =
-        Math.floor(seconds / 60);
-
-    const remainder =
-        Math.floor(seconds % 60);
-
-    return minutes + ":" +
-        String(remainder).padStart(2, "0");
-}
-
-function updateTimeline() {
-
-    document.getElementById(
-        "progress"
-    ).style.width =
-        animationTime / duration * 100 + "%";
-
-    document.getElementById(
-        "currentTime"
-    ).textContent =
-        formatTime(
-            animationTime / playbackSpeed
-        );
-
-    document.getElementById(
-        "totalTime"
-    ).textContent =
-        formatTime(
-            duration / playbackSpeed
-        );
-}
-
-/* =====================================
-   OPTIMISED RENDERING ENGINE
-===================================== */
-
-function scheduleFrame() {
 
     if (
-        frameRequest === null &&
-        ready &&
+        !paused &&
+        !compare &&
         !document.hidden
     ) {
 
-        frameRequest =
-            requestAnimationFrame(render);
-    }
-}
-
-function render(now) {
-
-    frameRequest = null;
-
-    if (!ready || document.hidden) return;
-
-    if (!lastFrame) {
-
-        lastFrame = now;
-    }
-
-    const delta =
-        Math.min(
-            (now - lastFrame) / 1000,
-            0.1
-        );
-
-    lastFrame = now;
-
-    if (!paused && !compare) {
-
         animationTime = (
+
             animationTime +
             delta * playbackSpeed
+
         ) % duration;
 
         dirty = true;
     }
 
-    if (dirty) {
+    if (document.hidden || !dirty) return;
 
-        ctx.globalAlpha = 1;
+    if (compare) {
 
-        ctx.drawImage(
-            master,
-            0,
-            0,
+        $("original").hidden = false;
+
+        canvas.hidden = true;
+
+    } else {
+
+        engine.draw(
+
+            ctx,
+
             canvas.width,
-            canvas.height
+
+            canvas.height,
+
+            animationTime
+
         );
 
-        if (!compare) {
+        canvas.hidden = false;
 
-            animateCharacters(animationTime);
-
-            animateOcean(animationTime);
-
-            animateCity(animationTime);
-        }
-
-        updateTimeline();
-
-        dirty = false;
+        $("original").hidden = true;
     }
 
-    if (!paused && !compare) {
+    $("progress").value = animationTime;
 
-        scheduleFrame();
-    }
+    dirty = false;
 }
 
 /* =====================================
    PLAYBACK SPEED
 ===================================== */
 
-document.getElementById("speed")
-    .addEventListener("change", function() {
+$("speed").addEventListener(
+    "change",
+    function() {
 
         playbackSpeed = Number(this.value);
 
         lastFrame = 0;
 
         dirty = true;
-
-        updateTimeline();
-
-        scheduleFrame();
-
-    });
+    }
+);
 
 /* =====================================
    PAUSE AND PLAY
 ===================================== */
 
-document.getElementById("pause").onclick =
-    function() {
+$("pause").onclick = function() {
 
-        paused = !paused;
+    paused = !paused;
 
-        lastFrame = 0;
+    lastFrame = 0;
 
-        dirty = true;
+    dirty = true;
 
-        this.textContent =
-            paused ? "Play" : "Pause";
+    this.textContent =
+        paused ? "Play" : "Pause";
 
-        liveLabel.textContent =
-            compare
-                ? "ORIGINAL ARTWORK"
-                : paused
-                    ? "PAUSED"
-                    : "LIVING WORLD";
-
-        scheduleFrame();
-    };
+    $("liveLabel").textContent =
+        compare
+            ? "ORIGINAL ARTWORK"
+            : paused
+                ? "PAUSED"
+                : "LIVING WORLD";
+};
 
 /* =====================================
    REPLAY
 ===================================== */
 
-document.getElementById("replay").onclick =
-    function() {
+$("replay").onclick = function() {
 
-        animationTime = 0;
+    animationTime = 0;
 
-        lastFrame = 0;
+    lastFrame = 0;
 
-        paused = false;
+    paused = false;
 
-        compare = false;
+    compare = false;
 
-        dirty = true;
+    dirty = true;
 
-        document.getElementById(
-            "pause"
-        ).textContent = "Pause";
+    $("pause").textContent = "Pause";
 
-        document.getElementById(
-            "compare"
-        ).textContent = "Compare Original";
+    $("compare").textContent =
+        "Compare Original";
 
-        liveLabel.textContent =
-            "LIVING WORLD";
-
-        scheduleFrame();
-    };
+    $("liveLabel").textContent =
+        "LIVING WORLD";
+};
 
 /* =====================================
-   ORIGINAL ARTWORK COMPARISON
+   COMPARE ORIGINAL
 ===================================== */
 
-document.getElementById("compare").onclick =
-    function() {
+$("compare").onclick = function() {
 
-        compare = !compare;
+    compare = !compare;
 
-        lastFrame = 0;
+    lastFrame = 0;
 
-        dirty = true;
+    dirty = true;
 
-        this.textContent =
-            compare
-                ? "Show Animation"
-                : "Compare Original";
+    this.textContent =
+        compare
+            ? "Show Animation"
+            : "Compare Original";
 
-        liveLabel.textContent =
-            compare
-                ? "ORIGINAL ARTWORK"
-                : paused
-                    ? "PAUSED"
-                    : "LIVING WORLD";
-
-        scheduleFrame();
-    };
+    $("liveLabel").textContent =
+        compare
+            ? "ORIGINAL ARTWORK"
+            : paused
+                ? "PAUSED"
+                : "LIVING WORLD";
+};
 
 /* =====================================
    FULL SCREEN
 ===================================== */
 
-document.getElementById("fullscreen").onclick =
-    async function() {
+$("full").onclick = async function() {
 
-        const stage =
-            document.getElementById("stage");
+    const stage = $("stage");
 
-        try {
+    try {
 
-            if (document.fullscreenElement) {
+        if (document.fullscreenElement) {
 
-                await document.exitFullscreen();
+            await document.exitFullscreen();
 
-            } else if (stage.requestFullscreen) {
+        } else if (stage.requestFullscreen) {
 
-                await stage.requestFullscreen();
+            await stage.requestFullscreen();
 
-            } else if (
-                stage.webkitRequestFullscreen
-            ) {
+        } else if (
+            stage.webkitRequestFullscreen
+        ) {
 
-                stage.webkitRequestFullscreen();
+            stage.webkitRequestFullscreen();
 
-            } else {
+        } else {
 
-                status.textContent =
-                    "Full screen is unavailable in this browser.";
-            }
-
-        } catch (error) {
-
-            console.error(error);
+            $("status").textContent =
+                "Fullscreen unavailable in this browser.";
         }
-    };
+
+    } catch (error) {
+
+        console.error(error);
+
+        $("status").textContent =
+            "Fullscreen unavailable.";
+    }
+};
 
 /* =====================================
-   PERFORMANCE MANAGEMENT
+   BROWSER PERFORMANCE
 ===================================== */
 
 document.addEventListener(
+
     "visibilitychange",
+
     function() {
 
         lastFrame = 0;
 
-        if (document.hidden) {
-
-            if (frameRequest !== null) {
-
-                cancelAnimationFrame(
-                    frameRequest
-                );
-
-                frameRequest = null;
-            }
-
-        } else {
-
-            dirty = true;
-
-            scheduleFrame();
-        }
+        dirty = true;
     }
 );
 
@@ -962,24 +541,32 @@ document.addEventListener(
 ===================================== */
 
 window.addEventListener(
+
     "error",
+
     function(event) {
 
-        status.textContent =
-            "Animation error: " + event.message;
+        if (event.message) {
 
-        console.error(event.message);
+            $("status").textContent =
+                "Animation error: " + event.message;
+
+            console.error(event.message);
+        }
     }
 );
 
-initialise().catch(error => {
+setTimeout(function() {
 
-    status.textContent =
-        "Unable to initialise: " +
-        error.message;
+    if (!engineReady) {
 
-    console.error(error);
-});
+        $("status").textContent =
+            "Animation engine or artwork could not load. Check your GitHub files.";
+    }
+
+}, 15000);
+
+requestAnimationFrame(frame);
 
 </script>
 
