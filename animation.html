@@ -4,16 +4,17 @@
 <head>
 
 <meta charset="UTF-8">
+
 <meta name="viewport"
       content="width=device-width, initial-scale=1">
 
-<title>Isolo Mysteries | Living Mzansi V7</title>
+<title>Living Mzansi V8.1</title>
 
 <style>
 
 :root {
-    --gold: #f5cb76;
     --navy: #071b28;
+    --gold: #f5cb76;
     --muted: #adc4cc;
 }
 
@@ -32,31 +33,33 @@ body {
 main {
     max-width: 1400px;
     margin: auto;
-    padding: 30px 16px;
-}
-
-.brand {
-    color: var(--gold);
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 5px;
+    padding: 24px 16px;
 }
 
 h1 {
     font-family: Georgia, serif;
     font-size: clamp(36px, 6vw, 68px);
     color: var(--gold);
-    margin: 20px 0 10px;
+    margin: 18px;
 }
 
-.subtitle {
+small {
+    color: var(--gold);
+    letter-spacing: 5px;
+    font-weight: bold;
+}
+
+a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+p {
     color: var(--muted);
-    line-height: 1.8;
-    margin-bottom: 25px;
+    line-height: 1.7;
 }
 
 #stage {
-    position: relative;
     border-radius: 18px;
     overflow: hidden;
     background: var(--navy);
@@ -74,35 +77,14 @@ canvas, img {
     display: none !important;
 }
 
-.live {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    padding: 10px 14px;
-    border-radius: 30px;
-    background: #071b28dd;
-    color: var(--gold);
-    font-size: 10px;
-    letter-spacing: 2px;
-    pointer-events: none;
-}
-
-.controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 20px 0;
-}
-
 button, select {
     background: #102e3a;
     color: white;
-    border: 1px solid #f5cb7660;
+    border: 1px solid var(--gold);
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 12px 18px;
+    margin: 5px;
     font: inherit;
-    font-size: 14px;
     cursor: pointer;
     touch-action: manipulation;
 }
@@ -111,7 +93,7 @@ button:hover {
     background: #1a4050;
 }
 
-.primary {
+#pause {
     background: var(--gold);
     color: var(--navy);
     font-weight: bold;
@@ -119,41 +101,13 @@ button:hover {
 
 progress {
     width: 90%;
-    height: 6px;
+    height: 7px;
     accent-color: var(--gold);
-    margin: 25px 0 5px;
-}
-
-.speed-control {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 20px 0;
-    color: var(--muted);
-    font-size: 13px;
+    margin: 18px;
 }
 
 #status {
-    color: var(--muted);
     font-size: 13px;
-    line-height: 1.7;
-}
-
-.back {
-    display: block;
-    color: var(--gold);
-    text-decoration: none;
-    margin-top: 25px;
-    font-size: 14px;
-}
-
-footer {
-    margin-top: 40px;
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: 3px;
 }
 
 #stage:fullscreen {
@@ -169,6 +123,13 @@ footer {
     object-fit: contain;
 }
 
+footer {
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
 </style>
 
 </head>
@@ -177,15 +138,14 @@ footer {
 
 <main>
 
-    <div class="brand">
-        ISOLO MYSTERIES
-    </div>
+    <small>ISOLO MYSTERIES</small>
 
     <h1>Living Mzansi</h1>
 
-    <p class="subtitle">
-        The Great Mzansi Adventure<br>
-        Living Landscapes Edition
+    <p>
+        The Great Mzansi Adventure
+        <br>
+        Living World Edition
     </p>
 
     <div id="stage">
@@ -203,10 +163,6 @@ footer {
             hidden>
         </canvas>
 
-        <div class="live" id="liveLabel">
-            LIVING WORLD
-        </div>
-
     </div>
 
     <progress
@@ -215,9 +171,9 @@ footer {
         value="0">
     </progress>
 
-    <div class="controls">
+    <div>
 
-        <button id="pause" class="primary">
+        <button id="pause">
             Pause
         </button>
 
@@ -233,15 +189,9 @@ footer {
             Full Screen
         </button>
 
-    </div>
-
-    <div class="speed-control">
-
-        <label for="speed">
-            Animation Speed
-        </label>
-
-        <select id="speed">
+        <select
+            id="speed"
+            aria-label="Playback speed">
 
             <option value="1">
                 1× Cinematic
@@ -271,19 +221,23 @@ footer {
         Preparing Living Mzansi...
     </p>
 
-    <a class="back" href="./index.html">
+    <a href="./index.html">
         Return to My Adventure
     </a>
 
     <footer>
+
         ISOLO MYSTERIES
+
         <br><br>
+
         IMAGINATION WITHOUT BORDERS
+
     </footer>
 
 </main>
 
-<script src="./living-engine.js?v=7"></script>
+<script src="./living-engine.js?v=81"></script>
 
 <script>
 
@@ -295,21 +249,13 @@ const canvas = $("scene");
 
 const ctx = canvas.getContext("2d");
 
-let animationTime = 0;
+let t = 0;
 
-let lastFrame = 0;
+let last = 0;
 
 let paused = false;
 
 let compare = false;
-
-let dirty = true;
-
-let engineReady = false;
-
-let playbackSpeed = 1.6;
-
-const duration = 24;
 
 /* =====================================
    MAIN ANIMATION LOOP
@@ -319,11 +265,11 @@ function frame(now) {
 
     requestAnimationFrame(frame);
 
-    const delta = lastFrame
-        ? (now - lastFrame) / 1000
+    const dt = last
+        ? (now - last) / 1000
         : 0;
 
-    lastFrame = now;
+    last = now;
 
     const engine = window.LivingMzansi;
 
@@ -332,35 +278,18 @@ function frame(now) {
         return;
     }
 
-    if (!engineReady) {
-
-        engineReady = true;
-
-        $("status").textContent =
-            engine.hasCableCar()
-                ? "Living Landscapes • Cable car active"
-                : "Living Landscapes • Cable car assets missing";
-
-        dirty = true;
-    }
-
     if (
         !paused &&
         !compare &&
         !document.hidden
     ) {
 
-        animationTime = (
+        t = (
 
-            animationTime +
-            delta * playbackSpeed
+            t + dt * Number($("speed").value)
 
-        ) % duration;
-
-        dirty = true;
+        ) % 24;
     }
-
-    if (document.hidden || !dirty) return;
 
     if (compare) {
 
@@ -378,7 +307,7 @@ function frame(now) {
 
             canvas.height,
 
-            animationTime
+            t
 
         );
 
@@ -387,24 +316,33 @@ function frame(now) {
         $("original").hidden = true;
     }
 
-    $("progress").value = animationTime;
+    $("progress").value = t;
 
-    dirty = false;
+    $("status").textContent =
+        engine.hasCableCar()
+
+            ? (
+                engine.hasSUV()
+
+                    ? "Living World · Cable car and SUV active"
+
+                    : "Living World · Cable car active"
+            )
+
+            : "Living World · Cable car assets missing";
 }
 
 /* =====================================
-   PLAYBACK SPEED
+   BROWSER VISIBILITY
 ===================================== */
 
-$("speed").addEventListener(
-    "change",
-    function() {
+document.addEventListener(
 
-        playbackSpeed = Number(this.value);
+    "visibilitychange",
 
-        lastFrame = 0;
+    () => {
 
-        dirty = true;
+        last = 0;
     }
 );
 
@@ -412,82 +350,53 @@ $("speed").addEventListener(
    PAUSE AND PLAY
 ===================================== */
 
-$("pause").onclick = function() {
+$("pause").onclick = () => {
 
     paused = !paused;
 
-    lastFrame = 0;
-
-    dirty = true;
-
-    this.textContent =
+    $("pause").textContent =
         paused ? "Play" : "Pause";
-
-    $("liveLabel").textContent =
-        compare
-            ? "ORIGINAL ARTWORK"
-            : paused
-                ? "PAUSED"
-                : "LIVING WORLD";
 };
 
 /* =====================================
    REPLAY
 ===================================== */
 
-$("replay").onclick = function() {
+$("replay").onclick = () => {
 
-    animationTime = 0;
-
-    lastFrame = 0;
+    t = 0;
 
     paused = false;
 
     compare = false;
 
-    dirty = true;
-
     $("pause").textContent = "Pause";
 
     $("compare").textContent =
         "Compare Original";
-
-    $("liveLabel").textContent =
-        "LIVING WORLD";
 };
 
 /* =====================================
-   COMPARE ORIGINAL
+   COMPARE ORIGINAL ARTWORK
 ===================================== */
 
-$("compare").onclick = function() {
+$("compare").onclick = () => {
 
     compare = !compare;
 
-    lastFrame = 0;
-
-    dirty = true;
-
-    this.textContent =
+    $("compare").textContent =
         compare
+
             ? "Show Animation"
-            : "Compare Original";
 
-    $("liveLabel").textContent =
-        compare
-            ? "ORIGINAL ARTWORK"
-            : paused
-                ? "PAUSED"
-                : "LIVING WORLD";
+            : "Compare Original";
 };
 
 /* =====================================
    FULL SCREEN
 ===================================== */
 
-$("full").onclick = async function() {
-
-    const stage = $("stage");
+$("full").onclick = async () => {
 
     try {
 
@@ -495,20 +404,10 @@ $("full").onclick = async function() {
 
             await document.exitFullscreen();
 
-        } else if (stage.requestFullscreen) {
-
-            await stage.requestFullscreen();
-
-        } else if (
-            stage.webkitRequestFullscreen
-        ) {
-
-            stage.webkitRequestFullscreen();
-
         } else {
 
-            $("status").textContent =
-                "Fullscreen unavailable in this browser.";
+            await $("stage").requestFullscreen();
+
         }
 
     } catch (error) {
@@ -516,59 +415,18 @@ $("full").onclick = async function() {
         console.error(error);
 
         $("status").textContent =
-            "Fullscreen unavailable.";
+            "Fullscreen unavailable";
     }
 };
 
 /* =====================================
-   BROWSER PERFORMANCE
+   START EXPERIENCE
 ===================================== */
-
-document.addEventListener(
-
-    "visibilitychange",
-
-    function() {
-
-        lastFrame = 0;
-
-        dirty = true;
-    }
-);
-
-/* =====================================
-   ERROR HANDLING
-===================================== */
-
-window.addEventListener(
-
-    "error",
-
-    function(event) {
-
-        if (event.message) {
-
-            $("status").textContent =
-                "Animation error: " + event.message;
-
-            console.error(event.message);
-        }
-    }
-);
-
-setTimeout(function() {
-
-    if (!engineReady) {
-
-        $("status").textContent =
-            "Animation engine or artwork could not load. Check your GitHub files.";
-    }
-
-}, 15000);
 
 requestAnimationFrame(frame);
 
 </script>
 
 </body>
+
 </html>
