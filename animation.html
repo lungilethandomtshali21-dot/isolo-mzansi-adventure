@@ -1,0 +1,649 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Isolo Mysteries | Living Mzansi</title>
+
+<style>
+
+:root {
+  --gold: #f5cb76;
+  --navy: #071b28;
+  --muted: #adc4cc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 30px 18px;
+}
+
+.brand {
+  text-align: center;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 5px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  color: var(--gold);
+  font-size: clamp(38px, 7vw, 65px);
+  text-align: center;
+  margin: 20px 0 10px;
+}
+
+.subtitle {
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #ffffff25;
+  box-shadow: 0 20px 70px #0006;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.live {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  padding: 10px 14px;
+  border-radius: 30px;
+  background: #071b28dd;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button {
+  background: #102e3a;
+  border: 1px solid #f5cb7660;
+  color: white;
+  border-radius: 12px;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-size: 14px;
+  touch-action: manipulation;
+}
+
+button:hover {
+  background: #1a4050;
+}
+
+.primary {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: bold;
+}
+
+.timeline {
+  margin: 20px auto;
+  max-width: 700px;
+}
+
+.track {
+  height: 5px;
+  background: #ffffff20;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#progress {
+  width: 0%;
+  height: 100%;
+  background: var(--gold);
+}
+
+.time {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+#status {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 40px;
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+  <div class="brand">
+    ISOLO MYSTERIES
+  </div>
+
+  <h1>Living Mzansi</h1>
+
+  <p class="subtitle">
+    The Great Mzansi Adventure<br>
+    A world waiting to come alive.
+  </p>
+
+  <div class="stage">
+
+    <canvas
+      id="scene"
+      width="1491"
+      height="1055">
+    </canvas>
+
+    <div class="live" id="liveLabel">
+      LIVING WORLD
+    </div>
+
+  </div>
+
+  <div class="timeline">
+
+    <div class="track">
+      <div id="progress"></div>
+    </div>
+
+    <div class="time">
+      <span id="currentTime">0:00</span>
+      <span>0:24</span>
+    </div>
+
+  </div>
+
+  <div class="controls">
+
+    <button class="primary" id="pause">
+      Pause
+    </button>
+
+    <button id="replay">
+      Replay
+    </button>
+
+    <button id="original">
+      Compare Original
+    </button>
+
+    <button id="fullscreen">
+      Full Screen
+    </button>
+
+  </div>
+
+  <p id="status">
+    Loading animation assets...
+  </p>
+
+  <footer>
+    ISOLO MYSTERIES
+    <br><br>
+    IMAGINATION WITHOUT BORDERS
+  </footer>
+
+</main>
+
+<script>
+
+/* =====================================
+   LIVING MZANSI
+   ANIMATION ENGINE V3
+===================================== */
+
+const canvas = document.getElementById("scene");
+
+const ctx = canvas.getContext("2d");
+
+const WIDTH = 1491;
+const HEIGHT = 1055;
+const DURATION = 24;
+
+ctx.imageSmoothingEnabled = true;
+ctx.imageSmoothingQuality = "high";
+
+let paused = false;
+let compare = false;
+let hold = 0;
+let start = performance.now();
+
+/* =====================================
+   LOAD ORIGINAL MASTER ARTWORK
+===================================== */
+
+function loadImage(src) {
+
+  return new Promise((resolve, reject) => {
+
+    const image = new Image();
+
+    image.onload = () => resolve(image);
+
+    image.onerror = () => reject(
+      new Error("Unable to load " + src)
+    );
+
+    image.src = src;
+
+  });
+
+}
+
+let master;
+let layers = [];
+
+/* =====================================
+   SMOOTH ANIMATION TIMING
+===================================== */
+
+function smooth(value) {
+
+  value = Math.max(0, Math.min(1, value));
+
+  return value * value * (3 - 2 * value);
+
+}
+
+function pulse(t, start, peak, release, end) {
+
+  return (
+    smooth((t - start) / (peak - start)) *
+    (1 - smooth((t - release) / (end - release)))
+  );
+
+}
+
+/* =====================================
+   CHARACTER ANIMATION ASSETS
+===================================== */
+
+async function initialise() {
+
+  try {
+
+    master = await loadImage(
+      "./assets/master.png"
+    );
+
+    ctx.drawImage(master, 0, 0, WIDTH, HEIGHT);
+
+    const images = await Promise.all([
+
+      loadImage("./assets/lion.png"),
+
+      loadImage("./assets/elephant.png"),
+
+      loadImage("./assets/boy.png")
+
+    ]);
+
+    layers = [
+
+      {
+        name: "lion",
+        image: images[0],
+        x: 959,
+        y: 481
+      },
+
+      {
+        name: "elephant",
+        image: images[1],
+        x: 822,
+        y: 271
+      },
+
+      {
+        name: "boy",
+        image: images[2],
+        x: 0,
+        y: 492
+      }
+
+    ];
+
+    document.getElementById("status").textContent =
+      "Silent animation • 24-second repeating cycle";
+
+    start = performance.now();
+
+    requestAnimationFrame(render);
+
+  } catch (error) {
+
+    document.getElementById("status").textContent =
+      error.message +
+      ". Check that all four images are inside the assets folder.";
+
+    console.error(error);
+
+  }
+
+}
+
+/* =====================================
+   LION, ELEPHANT AND BINOCULARS
+===================================== */
+
+function animateCharacters(t) {
+
+  for (const layer of layers) {
+
+    let opacity = 0;
+
+    if (layer.name === "lion") {
+
+      opacity = pulse(
+        t, 8, 10, 12, 15
+      );
+
+    }
+
+    if (layer.name === "elephant") {
+
+      opacity = pulse(
+        t, 2, 5, 8, 12
+      );
+
+    }
+
+    if (layer.name === "boy") {
+
+      opacity = pulse(
+        t, 4, 7, 13, 17
+      );
+
+    }
+
+    ctx.globalAlpha = opacity;
+
+    ctx.drawImage(
+      layer.image,
+      layer.x,
+      layer.y
+    );
+
+  }
+
+  ctx.globalAlpha = 1;
+
+}
+
+/* =====================================
+   OCEAN MOVEMENT
+===================================== */
+
+function animateOcean(t) {
+
+  ctx.save();
+
+  ctx.beginPath();
+
+  ctx.moveTo(1190, 347);
+  ctx.lineTo(1491, 331);
+  ctx.lineTo(1491, 410);
+  ctx.lineTo(1320, 390);
+
+  ctx.closePath();
+  ctx.clip();
+
+  for (let y = 330; y < 420; y += 3) {
+
+    const displacement =
+      2 * Math.sin(
+        y * 0.14 + t * Math.PI * 2 / 3
+      );
+
+    ctx.drawImage(
+
+      master,
+
+      1170,
+      y,
+      321,
+      3,
+
+      1170 + displacement,
+      y,
+      321,
+      3
+
+    );
+
+  }
+
+  ctx.restore();
+
+}
+
+/* =====================================
+   JOHANNESBURG CITY LIGHTS
+===================================== */
+
+function animateCity(t) {
+
+  const intensity =
+    0.28 * (
+      1 - Math.cos(t * Math.PI * 2 / 24)
+    );
+
+  ctx.fillStyle = "#ffe29a";
+
+  ctx.globalAlpha = intensity;
+
+  for (let y = 151; y < 242; y += 7) {
+
+    for (let x = 819; x < 852; x += 7) {
+
+      if ((x + y) % 3 !== 0) {
+
+        ctx.fillRect(x, y, 3, 2);
+
+      }
+
+    }
+
+  }
+
+  ctx.globalAlpha = 1;
+
+}
+
+/* =====================================
+   MAIN RENDERING ENGINE
+===================================== */
+
+function render(now) {
+
+  requestAnimationFrame(render);
+
+  if (!master) return;
+
+  const elapsed = paused
+    ? hold
+    : now - start;
+
+  const t = (elapsed / 1000) % DURATION;
+
+  ctx.globalAlpha = 1;
+
+  ctx.drawImage(
+    master,
+    0,
+    0,
+    WIDTH,
+    HEIGHT
+  );
+
+  if (!compare) {
+
+    animateCharacters(t);
+
+    animateOcean(t);
+
+    animateCity(t);
+
+  }
+
+  document.getElementById("progress").style.width =
+    (t / DURATION * 100) + "%";
+
+  document.getElementById("currentTime").textContent =
+    "0:" + String(Math.floor(t)).padStart(2, "0");
+
+}
+
+/* =====================================
+   PLAYBACK CONTROLS
+===================================== */
+
+document.getElementById("pause").onclick =
+  function () {
+
+    if (!paused) {
+
+      hold = performance.now() - start;
+
+      paused = true;
+
+      this.textContent = "Play";
+
+      document.getElementById("liveLabel").textContent =
+        "PAUSED";
+
+    } else {
+
+      start = performance.now() - hold;
+
+      paused = false;
+
+      this.textContent = "Pause";
+
+      document.getElementById("liveLabel").textContent =
+        "LIVING WORLD";
+
+    }
+
+  };
+
+document.getElementById("replay").onclick =
+  function () {
+
+    start = performance.now();
+
+    hold = 0;
+
+    paused = false;
+
+    document.getElementById("pause").textContent =
+      "Pause";
+
+    document.getElementById("liveLabel").textContent =
+      "LIVING WORLD";
+
+  };
+
+document.getElementById("original").onclick =
+  function () {
+
+    compare = !compare;
+
+    this.textContent = compare
+      ? "Show Animation"
+      : "Compare Original";
+
+    document.getElementById("liveLabel").textContent =
+      compare
+        ? "ORIGINAL ARTWORK"
+        : "LIVING WORLD";
+
+  };
+
+document.getElementById("fullscreen").onclick =
+  async function () {
+
+    const stage = document.querySelector(".stage");
+
+    try {
+
+      if (document.fullscreenElement) {
+
+        await document.exitFullscreen();
+
+      } else if (stage.requestFullscreen) {
+
+        await stage.requestFullscreen();
+
+      } else if (stage.webkitRequestFullscreen) {
+
+        stage.webkitRequestFullscreen();
+
+      } else {
+
+        document.getElementById("status").textContent =
+          "Full screen is not supported by this browser.";
+
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+    }
+
+  };
+
+/* START EXPERIENCE */
+
+initialise();
+
+</script>
+
+</body>
+</html>
