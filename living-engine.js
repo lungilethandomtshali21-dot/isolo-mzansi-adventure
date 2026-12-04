@@ -1,11 +1,11 @@
 
-(function () {
+(() => {
 
     "use strict";
 
     /* =====================================
-       ISOLO MYSTERIES V7
-       LIVING LANDSCAPES ENGINE
+       ISOLO MYSTERIES V8.1
+       THE COMPLETE LIVING WORLD
     ===================================== */
 
     const W = 1491;
@@ -13,6 +13,10 @@
     const H = 1055;
 
     const D = 24;
+
+    let suv = null;
+
+    let suvPatch = null;
 
     let master = null;
 
@@ -34,52 +38,34 @@
        LOAD IMAGE ASSETS
     ===================================== */
 
-    function load(path) {
+    const load = path => new Promise(resolve => {
 
-        return new Promise(resolve => {
+        const image = new Image();
 
-            const image = new Image();
+        image.onload = () => resolve(image);
 
-            image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
 
-            image.onerror = () => resolve(null);
+        image.src = path;
 
-            image.src = path;
-        });
-    }
+    });
 
-    async function find(filename) {
+    async function find(name) {
 
-        const paths = [
+        return (
 
-            "./" + filename,
+            await load("./" + name) ||
 
-            "./assets/" + filename
+            await load("./assets/" + name)
 
-        ];
-
-        for (const path of paths) {
-
-            const image = await load(path);
-
-            if (image) {
-
-                console.log("Loaded:", path);
-
-                return image;
-            }
-        }
-
-        console.warn("Missing:", filename);
-
-        return null;
+        );
     }
 
     /* =====================================
-       SMOOTH MOVEMENT
+       SMOOTH ANIMATION FUNCTIONS
     ===================================== */
 
-    function smooth(value) {
+    const smooth = value => {
 
         value = Math.max(
 
@@ -90,107 +76,111 @@
         );
 
         return value * value * (3 - 2 * value);
-    }
+    };
 
-    function pulse(t, a, b, c, d) {
+    const pulse = (t, a, b, c, d) =>
 
-        return smooth(
+        smooth((t - a) / (b - a)) *
 
-            (t - a) / (b - a)
-
-        ) * (
-
-            1 - smooth(
-
-                (t - c) / (d - c)
-
-            )
-        );
-    }
+        (1 - smooth((t - c) / (d - c)));
 
     /* =====================================
        INITIALISE THE LIVING WORLD
     ===================================== */
 
-    async function initialise() {
+    async function init() {
 
-        const assets = await Promise.all([
+        [
 
-            find("master.png"),
+            master,
 
-            find("puzzle.png"),
+            original,
 
-            find("cablecar.png"),
+            car,
 
-            find("cablecar-background.png")
+            patch
 
-        ]);
+        ] = await Promise.all([
 
-        master = assets[0];
+            "master.png",
 
-        original = assets[1];
+            "puzzle.png",
 
-        car = assets[2];
+            "cablecar.png",
 
-        patch = assets[3];
+            "cablecar-background.png"
+
+        ].map(find));
 
         master = master || original;
 
         if (!master) {
 
             console.error(
-                "Living Mzansi: artwork missing"
+                "Living Mzansi: artwork missing."
             );
 
             return;
         }
 
-        const images = await Promise.all([
+        /* Load the red SUV assets */
 
-            find("lion.png"),
+        [
 
-            find("elephant.png"),
+            suv,
 
-            find("boy.png")
+            suvPatch
+
+        ] = await Promise.all([
+
+            find("red-suv.png"),
+
+            find("red-suv-background.png")
 
         ]);
+
+        /* Load existing character assets */
+
+        const images = await Promise.all([
+
+            "lion.png",
+
+            "elephant.png",
+
+            "boy.png"
+
+        ].map(find));
 
         layers = [
 
             {
-                name: "Lion",
-
-                image: images[0],
+                i: images[0],
 
                 x: 959,
 
                 y: 481,
 
-                timing: [6, 8, 10, 13]
+                t: [6, 8, 10, 13]
             },
 
             {
-                name: "Elephant",
-
-                image: images[1],
+                i: images[1],
 
                 x: 822,
 
                 y: 271,
 
-                timing: [1, 3, 5, 8]
+                t: [1, 3, 5, 8]
             },
 
             {
-                name: "Boy",
-
-                image: images[2],
+                i: images[2],
 
                 x: 0,
 
                 y: 492,
 
-                timing: [3, 5, 10, 14]
+                t: [3, 5, 10, 14]
             }
 
         ];
@@ -200,116 +190,416 @@
         start = performance.now();
 
         console.log(
-            "Living Mzansi V7 ready"
+            "Living Mzansi V8.1 ready."
         );
 
         console.log(
-            "Cable car:",
-            car && patch
-                ? "Active"
-                : "Assets missing"
+            "Cable car active:",
+            Boolean(car && patch)
+        );
+
+        console.log(
+            "Red SUV active:",
+            Boolean(suv && suvPatch)
         );
     }
 
     /* =====================================
-       LION, ELEPHANT AND BOY
+       LOCAL ENVIRONMENTAL MOVEMENT
+
+       Moves individual areas without
+       distorting the entire artwork.
     ===================================== */
 
-    function drawCharacters(ctx, t) {
+    function region(
 
-        for (const layer of layers) {
+        ctx,
 
-            if (!layer.image) continue;
+        t,
 
-            const opacity = pulse(
+        x,
 
-                t,
+        y,
 
-                ...layer.timing
+        w,
 
-            );
+        h,
 
-            if (opacity <= 0.001) continue;
+        dx,
 
-            ctx.globalAlpha = opacity;
+        dy,
 
-            ctx.drawImage(
+        period
 
-                layer.image,
+    ) {
 
-                layer.x,
+        const sx =
+            master.naturalWidth / W;
 
-                layer.y
-
-            );
-        }
-
-        ctx.globalAlpha = 1;
-    }
-
-    /* =====================================
-       DURBAN OCEAN MOVEMENT
-    ===================================== */
-
-    function drawOcean(ctx, t) {
+        const sy =
+            master.naturalHeight / H;
 
         ctx.save();
 
         ctx.beginPath();
 
-        ctx.moveTo(1190, 347);
+        ctx.ellipse(
 
-        ctx.lineTo(1491, 331);
+            x + w / 2,
 
-        ctx.lineTo(1491, 410);
+            y + h / 2,
 
-        ctx.lineTo(1320, 390);
+            w / 2,
 
-        ctx.closePath();
+            h / 2,
+
+            0,
+
+            0,
+
+            Math.PI * 2
+
+        );
 
         ctx.clip();
 
-        const sx = master.naturalWidth / W;
+        const angle =
+            t * Math.PI * 2 / period;
 
-        const sy = master.naturalHeight / H;
+        ctx.globalAlpha = 0.30;
 
-        for (
+        ctx.drawImage(
 
-            let y = 330;
+            master,
 
-            y < 420;
+            x * sx,
 
-            y += 3
+            y * sy,
 
-        ) {
+            w * sx,
 
-            const offset = 2 * Math.sin(
+            h * sy,
 
-                y * 0.14 +
+            x + dx * Math.sin(angle),
 
-                t * Math.PI * 2 / 3
+            y + dy * Math.sin(angle + 0.7),
+
+            w,
+
+            h
+
+        );
+
+        ctx.restore();
+    }
+
+    /* =====================================
+       ENVIRONMENTAL ANIMATION
+    ===================================== */
+
+    function environment(ctx, t) {
+
+        /* Table Mountain clouds */
+
+        region(
+
+            ctx, t,
+
+            240, 0,
+
+            290, 62,
+
+            3, 0,
+
+            24
+
+        );
+
+        /* Durban clouds */
+
+        region(
+
+            ctx, t,
+
+            1050, 0,
+
+            350, 125,
+
+            4, 1,
+
+            24
+
+        );
+
+        /* Johannesburg palm trees */
+
+        region(
+
+            ctx, t,
+
+            970, 250,
+
+            105, 105,
+
+            2, 1,
+
+            6
+
+        );
+
+        /* Durban palm trees */
+
+        region(
+
+            ctx, t,
+
+            1130, 320,
+
+            110, 95,
+
+            2, 1,
+
+            8
+
+        );
+
+        /* Upper-left leaves */
+
+        region(
+
+            ctx, t,
+
+            0, 10,
+
+            65, 100,
+
+            2, 1,
+
+            6
+
+        );
+
+        /* Foreground flowers */
+
+        region(
+
+            ctx, t,
+
+            15, 930,
+
+            210, 120,
+
+            2, 2,
+
+            6
+
+        );
+
+        /* Foreground vegetation */
+
+        region(
+
+            ctx, t,
+
+            700, 850,
+
+            220, 190,
+
+            2, 1,
+
+            8
+
+        );
+
+        /* =====================================
+           FAMILY MOVEMENT
+        ===================================== */
+
+        /* Grandfather */
+
+        region(
+
+            ctx, t,
+
+            52, 390,
+
+            115, 105,
+
+            1, 1.4,
+
+            4
+
+        );
+
+        /* Grandmother */
+
+        region(
+
+            ctx, t,
+
+            155, 427,
+
+            115, 110,
+
+            1.4, 1,
+
+            6
+
+        );
+
+        /* Father */
+
+        region(
+
+            ctx, t,
+
+            390, 400,
+
+            92, 105,
+
+            1, 1.5,
+
+            4
+
+        );
+
+        /* Mother */
+
+        region(
+
+            ctx, t,
+
+            474, 420,
+
+            115, 105,
+
+            1.5, 1,
+
+            6
+
+        );
+
+        /* =====================================
+           RISING BRAAI SMOKE
+        ===================================== */
+
+        ctx.save();
+
+        for (let i = 0; i < 8; i++) {
+
+            const progress = (
+
+                t / 6 + i / 8
+
+            ) % 1;
+
+            const x =
+
+                457 +
+
+                Math.sin(progress * 5 + i) * 12 +
+
+                progress * 25;
+
+            const y =
+
+                630 - progress * 112;
+
+            const radius =
+
+                8 + progress * 21;
+
+            const alpha =
+
+                0.10 *
+
+                Math.sin(Math.PI * progress);
+
+            const gradient =
+                ctx.createRadialGradient(
+
+                    x,
+
+                    y,
+
+                    0,
+
+                    x,
+
+                    y,
+
+                    radius
+
+                );
+
+            gradient.addColorStop(
+
+                0,
+
+                `rgba(231,229,218,${alpha})`
 
             );
 
-            ctx.drawImage(
+            gradient.addColorStop(
 
-                master,
+                1,
 
-                1170 * sx,
+                "rgba(231,229,218,0)"
 
-                y * sy,
+            );
 
-                321 * sx,
+            ctx.fillStyle = gradient;
 
-                3 * sy,
+            ctx.fillRect(
 
-                1170 + offset,
+                x - radius,
+
+                y - radius,
+
+                radius * 2,
+
+                radius * 2
+
+            );
+        }
+
+        /* =====================================
+           OCEAN REFLECTIONS
+        ===================================== */
+
+        for (let i = 0; i < 16; i++) {
+
+            const x =
+
+                1260 + (i * 37) % 210;
+
+            const y =
+
+                354 + (i * 13) % 24;
+
+            ctx.globalAlpha =
+
+                0.13 * (
+
+                    1 + Math.sin(
+
+                        t * Math.PI / 2 + i
+
+                    )
+
+                ) / 2;
+
+            ctx.fillStyle = "#fff8df";
+
+            ctx.fillRect(
+
+                x,
 
                 y,
 
-                321,
+                5 + i % 5,
 
-                3
+                1
 
             );
         }
@@ -318,154 +608,7 @@
     }
 
     /* =====================================
-       JOHANNESBURG CITY LIGHTS
-    ===================================== */
-
-    function drawCity(ctx, t) {
-
-        ctx.save();
-
-        ctx.globalAlpha = 0.28 * (
-
-            1 - Math.cos(
-
-                t * Math.PI * 2 / 24
-
-            )
-        );
-
-        ctx.fillStyle = "#ffe29a";
-
-        for (
-
-            let y = 151;
-
-            y < 242;
-
-            y += 7
-
-        ) {
-
-            for (
-
-                let x = 819;
-
-                x < 852;
-
-                x += 7
-
-            ) {
-
-                if ((x + y) % 3 !== 0) {
-
-                    ctx.fillRect(
-
-                        x,
-
-                        y,
-
-                        3,
-
-                        2
-
-                    );
-                }
-            }
-        }
-
-        ctx.restore();
-    }
-
-    /* =====================================
-       TABLE MOUNTAIN CABLE CAR
-    ===================================== */
-
-    function drawCableCar(ctx, t) {
-
-        if (!car || !patch) return;
-
-        ctx.save();
-
-        ctx.globalAlpha = 1;
-
-        /*
-        Remove the stationary cable car
-        using the reconstructed background.
-        */
-
-        ctx.drawImage(
-
-            patch,
-
-            128,
-
-            38
-
-        );
-
-        /*
-        Smooth forward and backward travel.
-        */
-
-        const travel = (
-
-            1 - Math.cos(
-
-                t * Math.PI * 2 / 12
-
-            )
-
-        ) / 2;
-
-        /*
-        Horizontal travel distance.
-        */
-
-        const dx = 90 * travel - 35;
-
-        /*
-        Follow the diagonal cable.
-        */
-
-        const carX = 177 + dx;
-
-        const carY = 60 + dx * 0.59;
-
-        /*
-        Subtle cabin sway.
-        */
-
-        const sway = 0.018 * Math.sin(
-
-            t * Math.PI * 2 / 3
-
-        );
-
-        ctx.translate(
-
-            carX,
-
-            carY
-
-        );
-
-        ctx.rotate(sway);
-
-        ctx.drawImage(
-
-            car,
-
-            -42,
-
-            -15
-
-        );
-
-        ctx.restore();
-    }
-
-    /* =====================================
-       MAIN RENDERING ENGINE
+       MAIN ANIMATION RENDERER
     ===================================== */
 
     function draw(ctx, width, height, phase) {
@@ -508,9 +651,7 @@
 
         ctx.imageSmoothingQuality = "high";
 
-        /*
-        Preserve original artwork.
-        */
+        /* Preserve the original artwork */
 
         ctx.drawImage(
 
@@ -526,17 +667,324 @@
 
         );
 
-        /*
-        Render all living elements.
-        */
+        /* =====================================
+           LION, ELEPHANT AND BOY
+        ===================================== */
 
-        drawCharacters(ctx, t);
+        for (const layer of layers) {
 
-        drawOcean(ctx, t);
+            if (!layer.i) continue;
 
-        drawCity(ctx, t);
+            ctx.globalAlpha = pulse(
 
-        drawCableCar(ctx, t);
+                t,
+
+                ...layer.t
+
+            );
+
+            if (ctx.globalAlpha > 0.001) {
+
+                ctx.drawImage(
+
+                    layer.i,
+
+                    layer.x,
+
+                    layer.y
+
+                );
+            }
+        }
+
+        ctx.globalAlpha = 1;
+
+        /* =====================================
+           DURBAN OCEAN WAVES
+        ===================================== */
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.moveTo(1190, 347);
+
+        ctx.lineTo(1491, 331);
+
+        ctx.lineTo(1491, 410);
+
+        ctx.lineTo(1320, 390);
+
+        ctx.closePath();
+
+        ctx.clip();
+
+        const sx =
+            master.naturalWidth / W;
+
+        const sy =
+            master.naturalHeight / H;
+
+        for (
+
+            let y = 330;
+
+            y < 420;
+
+            y += 3
+
+        ) {
+
+            const displacement =
+
+                2 * Math.sin(
+
+                    y * 0.14 +
+
+                    t * 2 * Math.PI / 3
+
+                );
+
+            ctx.drawImage(
+
+                master,
+
+                1170 * sx,
+
+                y * sy,
+
+                321 * sx,
+
+                3 * sy,
+
+                1170 + displacement,
+
+                y,
+
+                321,
+
+                3
+
+            );
+        }
+
+        ctx.restore();
+
+        /* =====================================
+           JOHANNESBURG SKYLINE LIGHTS
+        ===================================== */
+
+        ctx.globalAlpha =
+
+            0.28 * (
+
+                1 - Math.cos(
+
+                    t * 2 * Math.PI / 24
+
+                )
+
+            );
+
+        ctx.fillStyle = "#ffe29a";
+
+        for (
+
+            let y = 151;
+
+            y < 242;
+
+            y += 7
+
+        ) {
+
+            for (
+
+                let x = 819;
+
+                x < 852;
+
+                x += 7
+
+            ) {
+
+                if ((x + y) % 3 !== 0) {
+
+                    ctx.fillRect(
+
+                        x,
+
+                        y,
+
+                        3,
+
+                        2
+
+                    );
+                }
+            }
+        }
+
+        ctx.globalAlpha = 1;
+
+        /* Render environmental movements */
+
+        environment(ctx, t);
+
+        /* =====================================
+           TABLE MOUNTAIN CABLE CAR
+        ===================================== */
+
+        if (car && patch) {
+
+            /* Remove stationary cable car */
+
+            ctx.drawImage(
+
+                patch,
+
+                128,
+
+                38
+
+            );
+
+            /* Smooth diagonal travel */
+
+            const travel = (
+
+                1 - Math.cos(
+
+                    t * 2 * Math.PI / 12
+
+                )
+
+            ) / 2;
+
+            const dx =
+
+                90 * travel - 35;
+
+            ctx.save();
+
+            ctx.translate(
+
+                177 + dx,
+
+                60 + dx * 0.59
+
+            );
+
+            /* Gentle cable car sway */
+
+            ctx.rotate(
+
+                0.018 * Math.sin(
+
+                    t * 2 * Math.PI / 3
+
+                )
+
+            );
+
+            ctx.drawImage(
+
+                car,
+
+                -42,
+
+                -15
+
+            );
+
+            ctx.restore();
+        }
+
+        /* =====================================
+           RED SUV ROAD ANIMATION
+        ===================================== */
+
+        if (suv && suvPatch) {
+
+            /*
+            Remove the original stationary
+            vehicle using the background patch.
+            */
+
+            ctx.drawImage(
+
+                suvPatch,
+
+                686,
+
+                402
+
+            );
+
+            /*
+            Smooth forward and return movement.
+            */
+
+            const journey = (
+
+                1 - Math.cos(
+
+                    t * 2 * Math.PI / 12
+
+                )
+
+            ) / 2;
+
+            ctx.save();
+
+            /*
+            Follow the road with a small
+            horizontal and vertical movement.
+            */
+
+            ctx.translate(
+
+                690 - 18 * journey,
+
+                406 - 5 * journey
+
+            );
+
+            /*
+            Perspective scaling gives the
+            impression of changing distance.
+            */
+
+            ctx.scale(
+
+                1 - 0.08 * journey,
+
+                1 - 0.08 * journey
+
+            );
+
+            /*
+            Gentle turning motion.
+            */
+
+            ctx.rotate(
+
+                -0.025 * journey
+
+            );
+
+            ctx.drawImage(
+
+                suv,
+
+                0,
+
+                0
+
+            );
+
+            ctx.restore();
+        }
 
         ctx.restore();
 
@@ -544,76 +992,69 @@
     }
 
     /* =====================================
-       CHANGE ANIMATION SPEED
-    ===================================== */
-
-    function setSpeed(value) {
-
-        const nextSpeed = Number(value);
-
-        if (
-
-            !Number.isFinite(nextSpeed) ||
-
-            nextSpeed < 0.5 ||
-
-            nextSpeed > 3
-
-        ) return;
-
-        const now = performance.now();
-
-        const currentPhase = (
-
-            (now - start) / 1000 * speed
-
-        ) % D;
-
-        speed = nextSpeed;
-
-        start = now -
-
-            currentPhase / speed * 1000;
-    }
-
-    /* =====================================
        PUBLIC ENGINE CONTROLS
+
+       Compatible with the existing AR
+       index.html and cinematic experience.
     ===================================== */
 
     window.LivingMzansi = {
 
         draw: draw,
 
-        isReady: function() {
+        isReady: () => ready,
 
-            return ready;
-        },
-
-        restart: function() {
+        restart: () => {
 
             start = performance.now();
+
         },
 
-        getSpeed: function() {
+        getSpeed: () => speed,
 
-            return speed;
+        setSpeed: value => {
+
+            const nextSpeed = Number(value);
+
+            if (
+
+                Number.isFinite(nextSpeed) &&
+
+                nextSpeed > 0
+
+            ) {
+
+                const now = performance.now();
+
+                start = now -
+
+                    (now - start) *
+
+                    speed / nextSpeed;
+
+                speed = nextSpeed;
+            }
         },
 
-        setSpeed: setSpeed,
+        getOriginal: () =>
 
-        getOriginal: function() {
+            original || master,
 
-            return original || master;
-        },
+        hasCableCar: () =>
 
-        hasCableCar: function() {
+            Boolean(car && patch),
 
-            return Boolean(car && patch);
-        }
+        hasSUV: () =>
+
+            Boolean(suv && suvPatch)
 
     };
 
-    initialise().catch(error => {
+    /* =====================================
+       START LIVING MZANSI
+    ===================================== */
+
+    init().catch(error => {
 
         console.error(
 
