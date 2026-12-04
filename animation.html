@@ -257,7 +257,58 @@ let start = performance.now();
    LOAD ORIGINAL MASTER ARTWORK
 ===================================== */
 
-function loadImage(src) {
+
+async function loadImage(src) {
+
+  const filename = src.split("/").pop();
+
+  const paths = [
+    "./assets/" + filename,
+    "./" + filename
+  ];
+
+  if (filename === "master.png") {
+    paths.push("./puzzle.png");
+  }
+
+  for (const path of paths) {
+
+    try {
+
+      const image = await new Promise((resolve, reject) => {
+
+        const img = new Image();
+
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+
+        img.src = path;
+
+      });
+
+      console.log("Loaded:", path);
+
+      return image;
+
+    } catch (error) {
+
+      console.warn("Not found:", path);
+
+    }
+
+  }
+
+  console.warn("Missing asset:", filename);
+
+  const fallback = document.createElement("canvas");
+
+  fallback.width = 1;
+  fallback.height = 1;
+
+  return fallback;
+
+}
+) {
 
   return new Promise((resolve, reject) => {
 
