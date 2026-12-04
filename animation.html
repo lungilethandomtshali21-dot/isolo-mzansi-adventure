@@ -2,157 +2,137 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Isolo Mysteries | Living Mzansi</title>
 
 <style>
-
-:root {
-  --gold: #f5cb76;
-  --navy: #071b28;
-  --muted: #adc4cc;
-}
-
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  background: var(--navy);
-  color: white;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    background: #071b28;
+    color: white;
+    font-family: Arial, sans-serif;
 }
 
 main {
-  max-width: 1200px;
-  margin: auto;
-  padding: 30px 18px;
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 18px;
 }
 
 .brand {
-  text-align: center;
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 5px;
+    text-align: center;
+    color: #f5cb76;
+    letter-spacing: 5px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 h1 {
-  font-family: Georgia, serif;
-  color: var(--gold);
-  font-size: clamp(38px, 7vw, 65px);
-  text-align: center;
-  margin: 20px 0 10px;
+    text-align: center;
+    font-family: Georgia, serif;
+    font-size: clamp(36px, 6vw, 70px);
+    color: #f5cb76;
+    margin: 20px 0;
 }
 
 .subtitle {
-  color: var(--muted);
-  text-align: center;
-  line-height: 1.7;
-  margin-bottom: 25px;
+    text-align: center;
+    color: #adc4cc;
+    line-height: 1.8;
 }
 
 .stage {
-  position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid #ffffff25;
-  box-shadow: 0 20px 70px #0006;
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid #ffffff30;
+    background: #102632;
+}
+
+#originalImage {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 
 canvas {
-  display: block;
-  width: 100%;
-  height: auto;
+    display: none;
+    width: 100%;
+    height: auto;
 }
 
 .live {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  padding: 10px 14px;
-  border-radius: 30px;
-  background: #071b28dd;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--gold);
-  pointer-events: none;
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    background: #071b28cc;
+    padding: 10px 15px;
+    border-radius: 20px;
+    color: #f5cb76;
+    font-size: 10px;
+    letter-spacing: 2px;
+    pointer-events: none;
 }
 
 .controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px 0;
 }
 
 button {
-  background: #102e3a;
-  border: 1px solid #f5cb7660;
-  color: white;
-  border-radius: 12px;
-  padding: 14px 20px;
-  cursor: pointer;
-  font-size: 14px;
-  touch-action: manipulation;
+    background: #14313f;
+    border: 1px solid #f5cb7660;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
 }
 
-button:hover {
-  background: #1a4050;
-}
-
-.primary {
-  background: var(--gold);
-  color: var(--navy);
-  font-weight: bold;
-}
-
-.timeline {
-  margin: 20px auto;
-  max-width: 700px;
+button.primary {
+    background: #f5cb76;
+    color: #071b28;
+    font-weight: bold;
 }
 
 .track {
-  height: 5px;
-  background: #ffffff20;
-  border-radius: 20px;
-  overflow: hidden;
+    background: #ffffff20;
+    height: 5px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
 }
 
 #progress {
-  width: 0%;
-  height: 100%;
-  background: var(--gold);
-}
-
-.time {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 10px;
+    background: #f5cb76;
+    width: 0%;
+    height: 100%;
 }
 
 #status {
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
+    text-align: center;
+    color: #adc4cc;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-line;
 }
 
 footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: #adc4cc;
+    margin: 40px 0;
 }
-
 </style>
 </head>
 
@@ -160,539 +140,449 @@ footer {
 
 <main>
 
-  <div class="brand">
-    ISOLO MYSTERIES
-  </div>
+<div class="brand">ISOLO MYSTERIES</div>
 
-  <h1>Living Mzansi</h1>
+<h1>Living Mzansi</h1>
 
-  <p class="subtitle">
-    The Great Mzansi Adventure<br>
-    A world waiting to come alive.
-  </p>
+<p class="subtitle">
+The Great Mzansi Adventure<br>
+A world waiting to come alive.
+</p>
 
-  <div class="stage">
+<div class="stage" id="stage">
 
-    <canvas
-      id="scene"
-      width="1491"
-      height="1055">
-    </canvas>
+    <img
+        id="originalImage"
+        src="./puzzle.png"
+        alt="The Great Mzansi Adventure"
+    >
+
+    <canvas id="scene"></canvas>
 
     <div class="live" id="liveLabel">
-      LIVING WORLD
+        LIVING WORLD
     </div>
 
-  </div>
+</div>
 
-  <div class="timeline">
+<div class="track">
+    <div id="progress"></div>
+</div>
 
-    <div class="track">
-      <div id="progress"></div>
-    </div>
-
-    <div class="time">
-      <span id="currentTime">0:00</span>
-      <span>0:24</span>
-    </div>
-
-  </div>
-
-  <div class="controls">
+<div class="controls">
 
     <button class="primary" id="pause">
-      Pause
+        Pause
     </button>
 
     <button id="replay">
-      Replay
+        Replay
     </button>
 
-    <button id="original">
-      Compare Original
+    <button id="compare">
+        Compare Original
     </button>
 
     <button id="fullscreen">
-      Full Screen
+        Full Screen
     </button>
 
-  </div>
+</div>
 
-  <p id="status">
-    Loading animation assets...
-  </p>
+<p id="status">Preparing Living Mzansi...</p>
 
-  <footer>
-    ISOLO MYSTERIES
-    <br><br>
-    IMAGINATION WITHOUT BORDERS
-  </footer>
+<footer>
+ISOLO MYSTERIES<br><br>
+IMAGINATION WITHOUT BORDERS
+</footer>
 
 </main>
 
 <script>
-
-/* =====================================
-   LIVING MZANSI
-   ANIMATION ENGINE V3
-===================================== */
+"use strict";
 
 const canvas = document.getElementById("scene");
-
 const ctx = canvas.getContext("2d");
 
-const WIDTH = 1491;
-const HEIGHT = 1055;
-const DURATION = 24;
+const originalImage =
+    document.getElementById("originalImage");
 
-ctx.imageSmoothingEnabled = true;
-ctx.imageSmoothingQuality = "high";
+const status =
+    document.getElementById("status");
 
+const liveLabel =
+    document.getElementById("liveLabel");
+
+const duration = 24;
+
+let master = null;
+let layers = [];
 let paused = false;
 let compare = false;
-let hold = 0;
-let start = performance.now();
+let startTime = performance.now();
+let heldTime = 0;
+let ready = false;
 
-/* =====================================
-   LOAD ORIGINAL MASTER ARTWORK
-===================================== */
-
-
-async function loadImage(src) {
-
-  const filename = src.split("/").pop();
-
-  const paths = [
-    "./assets/" + filename,
-    "./" + filename
-  ];
-
-  if (filename === "master.png") {
-    paths.push("./puzzle.png");
-  }
-
-  for (const path of paths) {
-
-    try {
-
-      const image = await new Promise((resolve, reject) => {
+function fetchImage(path) {
+    return new Promise(function(resolve) {
 
         const img = new Image();
 
-        img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onload = function() {
+            resolve(img);
+        };
+
+        img.onerror = function() {
+            resolve(null);
+        };
 
         img.src = path;
+    });
+}
 
-      });
+async function findImage(filename) {
 
-      console.log("Loaded:", path);
+    const paths = [
+        "./" + filename,
+        "./assets/" + filename
+    ];
 
-      return image;
+    for (const path of paths) {
 
-    } catch (error) {
+        const image = await fetchImage(path);
 
-      console.warn("Not found:", path);
-
+        if (image) {
+            console.log("Loaded:", path);
+            return image;
+        }
     }
 
-  }
+    console.warn("Missing:", filename);
 
-  console.warn("Missing asset:", filename);
-
-  const fallback = document.createElement("canvas");
-
-  fallback.width = 1;
-  fallback.height = 1;
-
-  return fallback;
-
+    return null;
 }
-) {
-
-  return new Promise((resolve, reject) => {
-
-    const image = new Image();
-
-    image.onload = () => resolve(image);
-
-    image.onerror = () => reject(
-      new Error("Unable to load " + src)
-    );
-
-    image.src = src;
-
-  });
-
-}
-
-let master;
-let layers = [];
-
-/* =====================================
-   SMOOTH ANIMATION TIMING
-===================================== */
 
 function smooth(value) {
 
-  value = Math.max(0, Math.min(1, value));
+    value = Math.max(0, Math.min(1, value));
 
-  return value * value * (3 - 2 * value);
-
+    return value * value * (3 - 2 * value);
 }
 
-function pulse(t, start, peak, release, end) {
+function pulse(t, a, b, c, d) {
 
-  return (
-    smooth((t - start) / (peak - start)) *
-    (1 - smooth((t - release) / (end - release)))
-  );
+    const fadeIn = smooth((t - a) / (b - a));
 
+    const fadeOut =
+        1 - smooth((t - c) / (d - c));
+
+    return fadeIn * fadeOut;
 }
-
-/* =====================================
-   CHARACTER ANIMATION ASSETS
-===================================== */
 
 async function initialise() {
 
-  try {
+    master = await findImage("master.png");
 
-    master = await loadImage(
-      "./assets/master.png"
-    );
+    if (!master) {
+        master = await findImage("puzzle.png");
+    }
 
-    ctx.drawImage(master, 0, 0, WIDTH, HEIGHT);
+    if (!master) {
 
-    const images = await Promise.all([
+        status.textContent =
+            "Original artwork not found. Check puzzle.png.";
 
-      loadImage("./assets/lion.png"),
+        return;
+    }
 
-      loadImage("./assets/elephant.png"),
+    canvas.width = master.naturalWidth;
+    canvas.height = master.naturalHeight;
 
-      loadImage("./assets/boy.png")
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
-    ]);
+    ctx.drawImage(master, 0, 0);
 
-    layers = [
+    canvas.style.display = "block";
+    originalImage.style.display = "none";
 
-      {
-        name: "lion",
-        image: images[0],
-        x: 959,
-        y: 481
-      },
+    ready = true;
 
-      {
-        name: "elephant",
-        image: images[1],
-        x: 822,
-        y: 271
-      },
-
-      {
-        name: "boy",
-        image: images[2],
-        x: 0,
-        y: 492
-      }
-
-    ];
-
-    document.getElementById("status").textContent =
-      "Silent animation • 24-second repeating cycle";
-
-    start = performance.now();
+    startTime = performance.now();
 
     requestAnimationFrame(render);
 
-  } catch (error) {
+    const results = await Promise.all([
+        findImage("lion.png"),
+        findImage("elephant.png"),
+        findImage("boy.png")
+    ]);
 
-    document.getElementById("status").textContent =
-      error.message +
-      ". Check that all four images are inside the assets folder.";
+    layers = [
+        {
+            name: "Lion",
+            image: results[0],
+            x: 959,
+            y: 481,
+            timing: [8, 10, 12, 15]
+        },
+        {
+            name: "Elephant",
+            image: results[1],
+            x: 822,
+            y: 271,
+            timing: [2, 5, 8, 12]
+        },
+        {
+            name: "Boy",
+            image: results[2],
+            x: 0,
+            y: 492,
+            timing: [4, 7, 13, 17]
+        }
+    ];
 
-    console.error(error);
+    const loaded = layers.filter(function(layer) {
+        return layer.image !== null;
+    });
 
-  }
+    const missing = layers.filter(function(layer) {
+        return layer.image === null;
+    });
 
+    status.textContent =
+        "Original artwork loaded successfully.\n" +
+        "Animation assets loaded: " +
+        loaded.length + "/3.";
+
+    if (missing.length > 0) {
+
+        status.textContent +=
+            "\nMissing: " +
+            missing.map(function(layer) {
+                return layer.name;
+            }).join(", ");
+    }
+
+    startTime = performance.now();
 }
-
-/* =====================================
-   LION, ELEPHANT AND BINOCULARS
-===================================== */
 
 function animateCharacters(t) {
 
-  for (const layer of layers) {
+    const sx = canvas.width / 1491;
+    const sy = canvas.height / 1055;
 
-    let opacity = 0;
+    for (const layer of layers) {
 
-    if (layer.name === "lion") {
+        if (!layer.image) {
+            continue;
+        }
 
-      opacity = pulse(
-        t, 8, 10, 12, 15
-      );
+        const timing = layer.timing;
 
+        ctx.globalAlpha = pulse(
+            t,
+            timing[0],
+            timing[1],
+            timing[2],
+            timing[3]
+        );
+
+        ctx.drawImage(
+            layer.image,
+            layer.x * sx,
+            layer.y * sy,
+            layer.image.naturalWidth * sx,
+            layer.image.naturalHeight * sy
+        );
     }
 
-    if (layer.name === "elephant") {
-
-      opacity = pulse(
-        t, 2, 5, 8, 12
-      );
-
-    }
-
-    if (layer.name === "boy") {
-
-      opacity = pulse(
-        t, 4, 7, 13, 17
-      );
-
-    }
-
-    ctx.globalAlpha = opacity;
-
-    ctx.drawImage(
-      layer.image,
-      layer.x,
-      layer.y
-    );
-
-  }
-
-  ctx.globalAlpha = 1;
-
+    ctx.globalAlpha = 1;
 }
-
-/* =====================================
-   OCEAN MOVEMENT
-===================================== */
 
 function animateOcean(t) {
 
-  ctx.save();
+    const sx = canvas.width / 1491;
+    const sy = canvas.height / 1055;
 
-  ctx.beginPath();
+    ctx.save();
+    ctx.scale(sx, sy);
 
-  ctx.moveTo(1190, 347);
-  ctx.lineTo(1491, 331);
-  ctx.lineTo(1491, 410);
-  ctx.lineTo(1320, 390);
+    ctx.beginPath();
+    ctx.moveTo(1190, 347);
+    ctx.lineTo(1491, 331);
+    ctx.lineTo(1491, 410);
+    ctx.lineTo(1320, 390);
+    ctx.closePath();
+    ctx.clip();
 
-  ctx.closePath();
-  ctx.clip();
+    for (let y = 330; y < 420; y += 3) {
 
-  for (let y = 330; y < 420; y += 3) {
+        const offset =
+            2 * Math.sin(y * 0.14 + t * Math.PI * 2 / 3);
 
-    const displacement =
-      2 * Math.sin(
-        y * 0.14 + t * Math.PI * 2 / 3
-      );
+        ctx.drawImage(
+            master,
+            1170 * sx,
+            y * sy,
+            321 * sx,
+            3 * sy,
+            1170 + offset,
+            y,
+            321,
+            3
+        );
+    }
 
-    ctx.drawImage(
-
-      master,
-
-      1170,
-      y,
-      321,
-      3,
-
-      1170 + displacement,
-      y,
-      321,
-      3
-
-    );
-
-  }
-
-  ctx.restore();
-
+    ctx.restore();
 }
-
-/* =====================================
-   JOHANNESBURG CITY LIGHTS
-===================================== */
 
 function animateCity(t) {
 
-  const intensity =
-    0.28 * (
-      1 - Math.cos(t * Math.PI * 2 / 24)
-    );
+    const sx = canvas.width / 1491;
+    const sy = canvas.height / 1055;
 
-  ctx.fillStyle = "#ffe29a";
+    ctx.save();
+    ctx.scale(sx, sy);
 
-  ctx.globalAlpha = intensity;
+    ctx.globalAlpha =
+        0.28 * (1 - Math.cos(t * Math.PI * 2 / 24));
 
-  for (let y = 151; y < 242; y += 7) {
+    ctx.fillStyle = "#ffe29a";
 
-    for (let x = 819; x < 852; x += 7) {
+    for (let y = 151; y < 242; y += 7) {
 
-      if ((x + y) % 3 !== 0) {
+        for (let x = 819; x < 852; x += 7) {
 
-        ctx.fillRect(x, y, 3, 2);
-
-      }
-
+            if ((x + y) % 3 !== 0) {
+                ctx.fillRect(x, y, 3, 2);
+            }
+        }
     }
 
-  }
-
-  ctx.globalAlpha = 1;
-
+    ctx.restore();
 }
-
-/* =====================================
-   MAIN RENDERING ENGINE
-===================================== */
 
 function render(now) {
 
-  requestAnimationFrame(render);
+    if (!ready) {
+        return;
+    }
 
-  if (!master) return;
+    const elapsed = paused
+        ? heldTime
+        : now - startTime;
 
-  const elapsed = paused
-    ? hold
-    : now - start;
+    const t = (elapsed / 1000) % duration;
 
-  const t = (elapsed / 1000) % DURATION;
+    ctx.globalAlpha = 1;
 
-  ctx.globalAlpha = 1;
+    ctx.drawImage(master, 0, 0);
 
-  ctx.drawImage(
-    master,
-    0,
-    0,
-    WIDTH,
-    HEIGHT
-  );
+    if (!compare) {
 
-  if (!compare) {
+        animateCharacters(t);
+        animateOcean(t);
+        animateCity(t);
+    }
 
-    animateCharacters(t);
+    document.getElementById("progress").style.width =
+        (t / duration * 100) + "%";
 
-    animateOcean(t);
-
-    animateCity(t);
-
-  }
-
-  document.getElementById("progress").style.width =
-    (t / DURATION * 100) + "%";
-
-  document.getElementById("currentTime").textContent =
-    "0:" + String(Math.floor(t)).padStart(2, "0");
-
+    requestAnimationFrame(render);
 }
 
-/* =====================================
-   PLAYBACK CONTROLS
-===================================== */
-
 document.getElementById("pause").onclick =
-  function () {
+    function() {
 
-    if (!paused) {
+        if (!ready) return;
 
-      hold = performance.now() - start;
+        paused = !paused;
 
-      paused = true;
+        if (paused) {
 
-      this.textContent = "Play";
+            heldTime = performance.now() - startTime;
 
-      document.getElementById("liveLabel").textContent =
-        "PAUSED";
+            this.textContent = "Play";
 
-    } else {
+            liveLabel.textContent = "PAUSED";
 
-      start = performance.now() - hold;
+        } else {
 
-      paused = false;
+            startTime = performance.now() - heldTime;
 
-      this.textContent = "Pause";
+            this.textContent = "Pause";
 
-      document.getElementById("liveLabel").textContent =
-        "LIVING WORLD";
-
-    }
-
-  };
+            liveLabel.textContent = "LIVING WORLD";
+        }
+    };
 
 document.getElementById("replay").onclick =
-  function () {
+    function() {
 
-    start = performance.now();
+        startTime = performance.now();
 
-    hold = 0;
+        heldTime = 0;
 
-    paused = false;
+        paused = false;
 
-    document.getElementById("pause").textContent =
-      "Pause";
+        document.getElementById("pause").textContent =
+            "Pause";
 
-    document.getElementById("liveLabel").textContent =
-      "LIVING WORLD";
+        liveLabel.textContent = "LIVING WORLD";
+    };
 
-  };
+document.getElementById("compare").onclick =
+    function() {
 
-document.getElementById("original").onclick =
-  function () {
+        compare = !compare;
 
-    compare = !compare;
+        this.textContent = compare
+            ? "Show Animation"
+            : "Compare Original";
 
-    this.textContent = compare
-      ? "Show Animation"
-      : "Compare Original";
-
-    document.getElementById("liveLabel").textContent =
-      compare
-        ? "ORIGINAL ARTWORK"
-        : "LIVING WORLD";
-
-  };
+        liveLabel.textContent = compare
+            ? "ORIGINAL ARTWORK"
+            : "LIVING WORLD";
+    };
 
 document.getElementById("fullscreen").onclick =
-  async function () {
+    async function() {
 
-    const stage = document.querySelector(".stage");
+        const stage = document.getElementById("stage");
 
-    try {
+        try {
 
-      if (document.fullscreenElement) {
+            if (document.fullscreenElement) {
 
-        await document.exitFullscreen();
+                await document.exitFullscreen();
 
-      } else if (stage.requestFullscreen) {
+            } else if (stage.requestFullscreen) {
 
-        await stage.requestFullscreen();
+                await stage.requestFullscreen();
+            }
 
-      } else if (stage.webkitRequestFullscreen) {
+        } catch (error) {
 
-        stage.webkitRequestFullscreen();
+            console.error(error);
+        }
+    };
 
-      } else {
+window.addEventListener("error", function(event) {
 
-        document.getElementById("status").textContent =
-          "Full screen is not supported by this browser.";
+    status.textContent =
+        "Animation error: " + event.message;
 
-      }
+    console.error(event.message);
+});
 
-    } catch (error) {
+initialise().catch(function(error) {
 
-      console.error(error);
+    status.textContent =
+        "Unable to initialise: " + error.message;
 
-    }
-
-  };
-
-/* START EXPERIENCE */
-
-initialise();
+    console.error(error);
+});
 
 </script>
 
