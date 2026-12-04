@@ -1,0 +1,1305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isolo Mysteries | The Great Mzansi Adventure</title>
+
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+<style>
+:root {
+  --gold: #f5cb76;
+  --navy: #071b28;
+  --teal: #0d7778;
+  --cream: #fff5e1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#home {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 18px 50px;
+}
+
+.brand {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 5px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.edition {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+  opacity: .65;
+  margin: 12px 0 25px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 7vw, 65px);
+  line-height: 1;
+  color: var(--gold);
+  text-align: center;
+  margin: 25px 0 15px;
+}
+
+.subtitle {
+  text-align: center;
+  line-height: 1.7;
+  color: #bed2d9;
+  margin-bottom: 25px;
+}
+
+.hero {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 20px 60px #0006;
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg, #0008, transparent 50%
+  );
+  pointer-events: none;
+}
+
+.hero-label {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  z-index: 2;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.primary {
+  width: 100%;
+  padding: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: bold;
+  margin-top: 18px;
+}
+
+.secondary {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ffffff35;
+  border-radius: 12px;
+  background: #ffffff08;
+  color: white;
+  margin-top: 10px;
+}
+
+.progress-box {
+  margin-top: 30px;
+  padding: 20px;
+  background: #ffffff08;
+  border-radius: 16px;
+  border: 1px solid #ffffff15;
+}
+
+.progress-track {
+  height: 7px;
+  background: #ffffff20;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0;
+  background: var(--gold);
+  transition: width .5s;
+}
+
+.destinations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.destination {
+  padding: 18px 10px;
+  border-radius: 15px;
+  background: #ffffff08;
+  border: 1px solid #ffffff15;
+  text-align: center;
+}
+
+.destination span {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.destination small {
+  display: block;
+  margin-top: 8px;
+  color: #a8c0c7;
+}
+
+.destination.complete {
+  border-color: var(--gold);
+  background: #f5cb7615;
+}
+
+.destination:last-child {
+  grid-column: 1 / -1;
+}
+
+#arContainer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 10;
+  background: #000;
+}
+
+#arContainer a-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ar-top {
+  position: absolute;
+  z-index: 30;
+  top: 20px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.pill {
+  background: #071b28dd;
+  border: 1px solid #ffffff35;
+  padding: 12px 16px;
+  border-radius: 30px;
+  color: white;
+  font-size: 12px;
+  pointer-events: auto;
+}
+
+#arStatus {
+  position: absolute;
+  z-index: 30;
+  bottom: 25px;
+  left: 15px;
+  right: 15px;
+  background: #071b28ee;
+  padding: 18px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+#preview {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #071b28;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto 20px;
+}
+
+.artwork {
+  position: relative;
+  max-width: 900px;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.artwork img {
+  width: 100%;
+  display: block;
+}
+
+#effectsCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 42px;
+  height: 42px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #071b28c9;
+  color: var(--gold);
+  font-size: 19px;
+  box-shadow: 0 0 20px #ffd76b;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 30px #ffd76b,
+    0 0 0 8px #ffd76b33;
+  }
+}
+
+.preview-hint {
+  text-align: center;
+  color: #bed2d9;
+  line-height: 1.6;
+  margin: 25px auto;
+}
+
+#infoPanel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0009;
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.info-card {
+  width: 100%;
+  max-width: 430px;
+  background: #102e3a;
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 20px 80px #0009;
+}
+
+#infoIcon {
+  font-size: 65px;
+}
+
+#infoTitle {
+  color: var(--gold);
+  font-family: Georgia, serif;
+  font-size: 30px;
+}
+
+#infoText {
+  color: #d0e0e5;
+  line-height: 1.8;
+}
+
+#celebration {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #071b28ed;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+}
+
+#fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.celebration-content {
+  position: relative;
+  max-width: 450px;
+}
+
+footer {
+  margin-top: 40px;
+  text-align: center;
+  color: #9ab0ba;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<main id="home">
+
+  <div class="brand">ISOLO MYSTERIES</div>
+  <div class="edition">ADVENTURE 001 • SUMMER EDITION</div>
+
+  <h1>The Great<br>Mzansi Adventure</h1>
+
+  <p class="subtitle">
+    One country. Five discoveries.<br>
+    An extraordinary adventure hidden inside your puzzle.
+  </p>
+
+  <div class="hero">
+    <img src="puzzle.png" alt="The Great Mzansi Adventure">
+    <div class="hero-label">DISCOVER SOUTH AFRICA</div>
+  </div>
+
+  <button class="primary" onclick="startAR()">
+    Scan My Puzzle
+  </button>
+
+  <button class="secondary" onclick="openPreview()">
+    Explore Interactive Preview
+  </button>
+
+  <div class="progress-box">
+    <strong>Your Adventure Passport</strong>
+    <p id="progressText">0 of 5 destinations discovered</p>
+    <div class="progress-track">
+      <div id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="destinations" id="destinationList"></div>
+
+  <button class="secondary" onclick="resetAdventure()">
+    Restart Adventure
+  </button>
+
+  <footer>
+    ISOLO MYSTERIES<br><br>
+    IMAGINATION WITHOUT BORDERS
+  </footer>
+
+</main>
+
+<!-- AUGMENTED REALITY -->
+
+<div id="arContainer">
+
+  <div class="ar-top">
+    <div class="pill">MZANSI AR</div>
+    <button class="pill" onclick="stopAR()">Exit ✕</button>
+  </div>
+
+  <a-scene
+    id="arScene"
+    embedded
+    mindar-image="
+      imageTargetSrc: ./targets.mind;
+      autoStart: false;
+      uiScanning: no;
+      uiLoading: no;
+      uiError: no;
+    "
+    color-space="sRGB"
+    renderer="colorManagement: true; alpha: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-camera
+      position="0 0 0"
+      look-controls="enabled: false"
+      cursor="fuse: false; rayOrigin: mouse"
+      raycaster="objects: .clickable">
+    </a-camera>
+
+    <a-entity id="imageTarget"
+      mindar-image-target="targetIndex: 0">
+
+      <a-plane
+        id="arOverlay"
+        position="0 0 0.015"
+        width="1"
+        height="0.7077"
+        material="shader: flat; transparent: true;
+          opacity: 1; depthWrite: false">
+      </a-plane>
+
+      <a-entity id="arHotspots"></a-entity>
+
+    </a-entity>
+
+  </a-scene>
+
+  <div id="arStatus">
+    Starting camera...
+  </div>
+
+</div>
+
+<!-- INTERACTIVE PREVIEW -->
+
+<div id="preview">
+
+  <div class="preview-header">
+    <strong>EXPLORE MZANSI</strong>
+    <button class="pill" onclick="closePreview()">Exit ✕</button>
+  </div>
+
+  <div class="artwork">
+
+    <img id="previewImage" src="puzzle.png" alt="Mzansi puzzle">
+
+    <canvas id="effectsCanvas"></canvas>
+
+    <div id="previewHotspots"></div>
+
+  </div>
+
+  <p class="preview-hint">
+    Select the glowing symbols to discover
+    the five destinations and complete your passport.
+  </p>
+
+</div>
+
+<!-- DISCOVERY PANEL -->
+
+<div id="infoPanel">
+
+  <div class="info-card">
+
+    <div id="infoIcon"></div>
+
+    <h2 id="infoTitle"></h2>
+
+    <p id="infoText"></p>
+
+    <button class="primary" onclick="collectDestination()">
+      Collect Discovery Badge
+    </button>
+
+    <button class="secondary" onclick="closeInfo()">
+      Continue Exploring
+    </button>
+
+  </div>
+
+</div>
+
+<!-- FINAL CELEBRATION -->
+
+<div id="celebration">
+
+  <canvas id="fireworks"></canvas>
+
+  <div class="celebration-content">
+
+    <div style="font-size:80px">🏆</div>
+
+    <div class="brand">MISSION COMPLETE</div>
+
+    <h1>Mzansi Explorer</h1>
+
+    <p class="subtitle">
+      From Table Mountain to the City of Gold,
+      you have discovered the magic of South Africa.
+    </p>
+
+    <p>All five destinations unlocked.</p>
+
+    <button class="primary" onclick="closeCelebration()">
+      Return to My Adventure
+    </button>
+
+  </div>
+
+</div>
+
+<!-- AR TEXTURE CANVAS -->
+
+<canvas id="arTexture"
+  width="1024"
+  height="725"
+  style="display:none">
+</canvas>
+
+<script>
+
+/* ===================================
+   ISOLO MYSTERIES ENGINE V1
+=================================== */
+
+const destinations = [
+  {
+    id: "cape",
+    name: "Cape Town",
+    icon: "⛰️",
+    x: 28,
+    y: 19,
+    color: "#63d9ff",
+    text: "Discover Table Mountain, one of South Africa's most iconic natural landmarks. Its summit rises approximately 1,086 metres above sea level."
+  },
+  {
+    id: "joburg",
+    name: "Johannesburg",
+    icon: "🏙️",
+    x: 60,
+    y: 23,
+    color: "#ffd166",
+    text: "Welcome to the City of Gold. Johannesburg grew rapidly following the discovery of gold on the Witwatersrand in 1886."
+  },
+  {
+    id: "durban",
+    name: "Durban",
+    icon: "🌊",
+    x: 85,
+    y: 28,
+    color: "#54f5da",
+    text: "Discover Durban's Golden Mile and the iconic Moses Mabhida Stadium, built for the 2010 FIFA World Cup."
+  },
+  {
+    id: "wildlife",
+    name: "The Big Five",
+    icon: "🦁",
+    x: 78,
+    y: 65,
+    color: "#ffac59",
+    text: "Meet the lion, leopard, elephant, rhinoceros and African buffalo. These remarkable animals form Africa's famous Big Five."
+  },
+  {
+    id: "summer",
+    name: "Mzansi Summer",
+    icon: "☀️",
+    x: 28,
+    y: 72,
+    color: "#ffe78a",
+    text: "December in South Africa means summer sunshine, holiday adventures, delicious food, family gatherings and unforgettable memories."
+  }
+];
+
+let collected = [];
+
+try {
+  collected = JSON.parse(
+    localStorage.getItem("isolo-mzansi-v1") || "[]"
+  );
+
+  if (!Array.isArray(collected)) collected = [];
+
+  collected = [...new Set(collected)].filter(
+    id => destinations.some(d => d.id === id)
+  );
+} catch {
+  collected = [];
+}
+
+let selectedDestination = null;
+let arRunning = false;
+let arStarting = false;
+let targetVisible = false;
+let previewActive = false;
+let celebrationActive = false;
+
+function saveProgress() {
+  try {
+    localStorage.setItem(
+      "isolo-mzansi-v1",
+      JSON.stringify(collected)
+    );
+  } catch {}
+}
+
+function updateProgress() {
+
+  document.getElementById("progressText").textContent =
+    `${collected.length} of 5 destinations discovered`;
+
+  document.getElementById("progressFill").style.width =
+    `${collected.length / 5 * 100}%`;
+
+  document.getElementById("destinationList").innerHTML =
+    destinations.map(d => `
+      <div class="destination
+        ${collected.includes(d.id) ? "complete" : ""}">
+        <span>${d.icon}</span>
+        <strong>${d.name}</strong>
+        <small>
+          ${collected.includes(d.id)
+            ? "✓ Discovered"
+            : "Awaiting discovery"}
+        </small>
+      </div>
+    `).join("");
+
+  document.querySelectorAll(".hotspot").forEach(button => {
+    if (collected.includes(button.dataset.id)) {
+      button.style.background = "#0d7778";
+    } else {
+      button.style.background = "#071b28c9";
+    }
+  });
+}
+
+function showDestination(id) {
+
+  selectedDestination =
+    destinations.find(d => d.id === id);
+
+  if (!selectedDestination) return;
+
+  document.getElementById("infoIcon").textContent =
+    selectedDestination.icon;
+
+  document.getElementById("infoTitle").textContent =
+    selectedDestination.name;
+
+  document.getElementById("infoText").textContent =
+    selectedDestination.text;
+
+  document.getElementById("infoPanel").style.display =
+    "flex";
+}
+
+function closeInfo() {
+  document.getElementById("infoPanel").style.display =
+    "none";
+}
+
+function collectDestination() {
+
+  if (!selectedDestination) return;
+
+  const previousCount = collected.length;
+
+  if (!collected.includes(selectedDestination.id)) {
+    collected.push(selectedDestination.id);
+  }
+
+  saveProgress();
+  updateProgress();
+  closeInfo();
+
+  if (previousCount < 5 && collected.length === 5) {
+    showCelebration();
+  }
+}
+
+function resetAdventure() {
+
+  if (!confirm("Restart your adventure passport?")) return;
+
+  collected = [];
+  saveProgress();
+  updateProgress();
+}
+
+/* ===================================
+   INTERACTIVE PREVIEW
+=================================== */
+
+function createPreviewHotspots() {
+
+  const container =
+    document.getElementById("previewHotspots");
+
+  container.innerHTML = "";
+
+  destinations.forEach(d => {
+
+    const button = document.createElement("button");
+
+    button.className = "hotspot";
+    button.dataset.id = d.id;
+    button.style.left = d.x + "%";
+    button.style.top = d.y + "%";
+    button.textContent = d.icon;
+    button.setAttribute("aria-label", d.name);
+
+    button.onclick = () => showDestination(d.id);
+
+    container.appendChild(button);
+  });
+
+  updateProgress();
+}
+
+function openPreview() {
+
+  document.getElementById("preview").style.display =
+    "block";
+
+  previewActive = true;
+
+  createPreviewHotspots();
+  resizePreview();
+}
+
+function closePreview() {
+
+  previewActive = false;
+
+  document.getElementById("preview").style.display =
+    "none";
+}
+
+const previewCanvas =
+  document.getElementById("effectsCanvas");
+
+const previewCtx = previewCanvas.getContext("2d");
+
+function resizePreview() {
+
+  const image = document.getElementById("previewImage");
+
+  if (!image.clientWidth) return;
+
+  previewCanvas.width = image.clientWidth * 2;
+  previewCanvas.height = image.clientHeight * 2;
+}
+
+window.addEventListener("resize", resizePreview);
+
+document.getElementById("previewImage")
+  .addEventListener("load", resizePreview);
+
+/* ===================================
+   PROCEDURAL ANIMATION ENGINE
+=================================== */
+
+const particles = Array.from({length: 70}, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  speed: .008 + Math.random() * .018,
+  size: 1 + Math.random() * 3,
+  phase: Math.random() * Math.PI * 2
+}));
+
+function glow(ctx, x, y, radius, color) {
+
+  const gradient =
+    ctx.createRadialGradient(x, y, 0, x, y, radius);
+
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "transparent");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(
+    x - radius,
+    y - radius,
+    radius * 2,
+    radius * 2
+  );
+}
+
+function drawEffects(ctx, width, height, time) {
+
+  ctx.clearRect(0, 0, width, height);
+
+  const scale = width / 1024;
+
+  /* Golden magical particles */
+
+  particles.forEach(p => {
+
+    const y = ((p.y - time * p.speed) % 1 + 1) % 1;
+    const x = p.x + Math.sin(time + p.phase) * .009;
+
+    ctx.globalAlpha =
+      .3 + .6 * Math.abs(Math.sin(time * 2 + p.phase));
+
+    ctx.fillStyle = "#ffe9a0";
+    ctx.beginPath();
+
+    ctx.arc(
+      x * width,
+      y * height,
+      p.size * scale,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+
+  /* Cape Town cloud glow */
+
+  for (let i = 0; i < 4; i++) {
+
+    const x =
+      (.13 + i * .045 + Math.sin(time * .3) * .025)
+      * width;
+
+    const y = (.12 + i * .008) * height;
+
+    glow(
+      ctx, x, y,
+      width * .045,
+      "rgba(255,255,255,0.15)"
+    );
+  }
+
+  /* Johannesburg sparkling skyline */
+
+  for (let i = 0; i < 18; i++) {
+
+    const x = (.43 + (i % 9) * .032) * width;
+    const y = (.21 + Math.floor(i / 9) * .045) * height;
+
+    const alpha =
+      .2 + Math.abs(Math.sin(time * 1.8 + i)) * .65;
+
+    glow(
+      ctx, x, y,
+      width * .009,
+      `rgba(255,215,100,${alpha})`
+    );
+  }
+
+  /* Durban ocean wave highlights */
+
+  ctx.strokeStyle = "rgba(225,255,255,0.55)";
+  ctx.lineWidth = 1.5 * scale;
+
+  for (let row = 0; row < 4; row++) {
+
+    ctx.beginPath();
+
+    for (let i = 0; i <= 70; i++) {
+
+      const x = (.79 + i / 70 * .20) * width;
+
+      const y = (.34 + row * .012) * height +
+        Math.sin(i * .18 + time * 2 + row) * 3 * scale;
+
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.stroke();
+  }
+
+  /* Festive warm lighting */
+
+  for (let i = 0; i < 6; i++) {
+
+    glow(
+      ctx,
+      (.035 + i * .025) * width,
+      (.29 + i * .009) * height,
+      width * .018,
+      `rgba(255,195,70,${
+        .25 + .35 * Math.abs(Math.sin(time + i))
+      })`
+    );
+  }
+
+  /* Destination energy rings */
+
+  destinations.forEach((d, index) => {
+
+    const pulse = (time * .65 + index * .2) % 1;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      d.x / 100 * width,
+      d.y / 100 * height,
+      (12 + pulse * 24) * scale,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.strokeStyle = d.color;
+    ctx.globalAlpha = (1 - pulse) * .65;
+    ctx.lineWidth = 2 * scale;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+}
+
+/* ===================================
+   AR IMAGE TRACKING
+=================================== */
+
+const scene = document.getElementById("arScene");
+const target = document.getElementById("imageTarget");
+
+const arCanvas = document.getElementById("arTexture");
+const arCtx = arCanvas.getContext("2d");
+
+let arTexture = null;
+
+function initialiseARTexture() {
+
+  const plane = document.getElementById("arOverlay");
+  const mesh = plane.getObject3D("mesh");
+
+  if (!mesh) return;
+
+  arTexture = new THREE.CanvasTexture(arCanvas);
+
+  mesh.material.map = arTexture;
+  mesh.material.transparent = true;
+  mesh.material.depthWrite = false;
+  mesh.material.needsUpdate = true;
+}
+
+function createARHotspots() {
+
+  const container =
+    document.getElementById("arHotspots");
+
+  if (container.children.length) return;
+
+  destinations.forEach((d, index) => {
+
+    const marker = document.createElement("a-entity");
+
+    const x = d.x / 100 - .5;
+    const y = (.5 - d.y / 100) * .7077;
+
+    marker.setAttribute("position", `${x} ${y} .04`);
+
+    const circle = document.createElement("a-circle");
+
+    circle.setAttribute("radius", ".034");
+    circle.setAttribute("color", "#102e3a");
+    circle.setAttribute("material", "shader: flat");
+    circle.setAttribute("class", "clickable");
+
+    circle.addEventListener("click", () => {
+      showDestination(d.id);
+    });
+
+    const ring = document.createElement("a-ring");
+
+    ring.setAttribute("radius-inner", ".035");
+    ring.setAttribute("radius-outer", ".041");
+    ring.setAttribute("color", d.color);
+    ring.setAttribute("material", "shader: flat");
+
+    ring.setAttribute(
+      "animation",
+      "property: scale; from: 1 1 1; to: 1.25 1.25 1;" +
+      "dir: alternate; loop: true; dur: 900"
+    );
+
+    const number = document.createElement("a-text");
+
+    number.setAttribute("value", String(index + 1));
+    number.setAttribute("align", "center");
+    number.setAttribute("color", "#ffffff");
+    number.setAttribute("width", ".45");
+    number.setAttribute("position", "0 0 .005");
+
+    marker.appendChild(circle);
+    marker.appendChild(ring);
+    marker.appendChild(number);
+
+    container.appendChild(marker);
+  });
+}
+
+function waitForScene() {
+
+  if (scene.hasLoaded) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+
+    const timeout = setTimeout(
+      () => reject(new Error("AR libraries did not load.")),
+      15000
+    );
+
+    scene.addEventListener("loaded", () => {
+      clearTimeout(timeout);
+      resolve();
+    }, {once: true});
+  });
+}
+
+async function startAR() {
+
+  if (arRunning || arStarting) return;
+
+  if (!window.isSecureContext) {
+    alert("Camera access requires HTTPS. Open your GitHub Pages website.");
+    return;
+  }
+
+  arStarting = true;
+
+  document.getElementById("arContainer").style.display =
+    "block";
+
+  document.getElementById("arStatus").textContent =
+    "Preparing your adventure...";
+
+  try {
+
+    await waitForScene();
+
+    const system = scene.systems["mindar-image-system"];
+
+    if (!system) {
+      throw new Error("MindAR could not initialise.");
+    }
+
+    const response = await fetch("./targets.mind");
+
+    if (!response.ok) {
+      throw new Error("targets.mind is missing.");
+    }
+
+    await response.arrayBuffer();
+
+    createARHotspots();
+
+    if (!arTexture) initialiseARTexture();
+
+    await system.start();
+
+    arRunning = true;
+
+    document.getElementById("arStatus").textContent =
+      "Point your camera at the completed puzzle.";
+
+  } catch (error) {
+
+    console.error(error);
+
+    try {
+      scene.systems["mindar-image-system"]?.stop();
+    } catch {}
+
+    document.getElementById("arContainer").style.display =
+      "none";
+
+    alert(
+      "AR could not start. Check camera permission, " +
+      "your internet connection and targets.mind. " +
+      error.message
+    );
+
+  } finally {
+    arStarting = false;
+  }
+}
+
+function stopAR() {
+
+  if (arStarting) return;
+
+  try {
+    scene.systems["mindar-image-system"]?.stop();
+  } catch {}
+
+  arRunning = false;
+  targetVisible = false;
+
+  document.getElementById("arContainer").style.display =
+    "none";
+}
+
+target.addEventListener("targetFound", () => {
+
+  targetVisible = true;
+
+  document.getElementById("arStatus").textContent =
+    "Puzzle discovered! Tap the glowing numbered portals.";
+});
+
+target.addEventListener("targetLost", () => {
+
+  targetVisible = false;
+
+  document.getElementById("arStatus").textContent =
+    "Move your camera back over the puzzle.";
+});
+
+scene.addEventListener("arError", () => {
+
+  document.getElementById("arStatus").textContent =
+    "Camera unavailable. Check your browser permissions.";
+});
+
+/* ===================================
+   CELEBRATION ENGINE
+=================================== */
+
+const fireworksCanvas =
+  document.getElementById("fireworks");
+
+const fireCtx = fireworksCanvas.getContext("2d");
+
+let sparks = [];
+let lastBurst = 0;
+
+function showCelebration() {
+
+  celebrationActive = true;
+
+  document.getElementById("celebration").style.display =
+    "flex";
+
+  fireworksCanvas.width = window.innerWidth;
+  fireworksCanvas.height = window.innerHeight;
+
+  sparks = [];
+}
+
+function closeCelebration() {
+
+  celebrationActive = false;
+
+  document.getElementById("celebration").style.display =
+    "none";
+
+  fireCtx.clearRect(
+    0, 0,
+    fireworksCanvas.width,
+    fireworksCanvas.height
+  );
+}
+
+function drawFireworks(time) {
+
+  const w = fireworksCanvas.width;
+  const h = fireworksCanvas.height;
+
+  fireCtx.clearRect(0, 0, w, h);
+
+  if (time - lastBurst > 650) {
+
+    lastBurst = time;
+
+    const x = Math.random() * w;
+    const y = Math.random() * h * .7;
+    const hue = Math.random() * 360;
+
+    for (let i = 0; i < 45; i++) {
+
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 5;
+
+      sparks.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1,
+        hue
+      });
+    }
+  }
+
+  sparks = sparks.filter(p => p.life > 0);
+
+  sparks.forEach(p => {
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += .035;
+    p.life -= .012;
+
+    fireCtx.fillStyle =
+      `hsla(${p.hue},100%,70%,${Math.max(0,p.life)})`;
+
+    fireCtx.beginPath();
+    fireCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+    fireCtx.fill();
+  });
+}
+
+/* ===================================
+   MAIN RENDER LOOP
+=================================== */
+
+let previousFrame = 0;
+
+function animate(now) {
+
+  requestAnimationFrame(animate);
+
+  if (now - previousFrame < 33) return;
+
+  previousFrame = now;
+
+  const time = now / 1000;
+
+  if (previewActive) {
+
+    drawEffects(
+      previewCtx,
+      previewCanvas.width,
+      previewCanvas.height,
+      time
+    );
+  }
+
+  if (arRunning && targetVisible && arTexture) {
+
+    drawEffects(
+      arCtx,
+      arCanvas.width,
+      arCanvas.height,
+      time
+    );
+
+    arTexture.needsUpdate = true;
+  }
+
+  if (celebrationActive) {
+    drawFireworks(now);
+  }
+}
+
+updateProgress();
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
