@@ -8,13 +8,20 @@
 <title>Isolo Mysteries | Living Mzansi</title>
 
 <style>
+
+:root {
+    --gold: #f5cb76;
+    --navy: #071b28;
+    --muted: #adc4cc;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #071b28;
+    background: var(--navy);
     color: white;
     font-family: Arial, sans-serif;
 }
@@ -27,31 +34,33 @@ main {
 
 .brand {
     text-align: center;
-    color: #f5cb76;
-    letter-spacing: 5px;
+    color: var(--gold);
     font-size: 12px;
     font-weight: bold;
+    letter-spacing: 5px;
 }
 
 h1 {
-    text-align: center;
     font-family: Georgia, serif;
-    font-size: clamp(36px, 6vw, 70px);
-    color: #f5cb76;
-    margin: 20px 0;
+    color: var(--gold);
+    font-size: clamp(38px, 7vw, 70px);
+    text-align: center;
+    margin: 20px 0 10px;
 }
 
 .subtitle {
+    color: var(--muted);
     text-align: center;
-    color: #adc4cc;
     line-height: 1.8;
+    margin-bottom: 25px;
 }
 
 .stage {
     position: relative;
     overflow: hidden;
     border-radius: 18px;
-    border: 1px solid #ffffff30;
+    border: 1px solid #ffffff25;
+    box-shadow: 0 20px 70px #0006;
     background: #102632;
 }
 
@@ -61,7 +70,7 @@ h1 {
     height: auto;
 }
 
-canvas {
+#scene {
     display: none;
     width: 100%;
     height: auto;
@@ -69,14 +78,14 @@ canvas {
 
 .live {
     position: absolute;
-    top: 18px;
-    left: 18px;
-    background: #071b28cc;
-    padding: 10px 15px;
-    border-radius: 20px;
-    color: #f5cb76;
+    top: 15px;
+    left: 15px;
+    padding: 10px 14px;
+    border-radius: 30px;
+    background: #071b28dd;
     font-size: 10px;
     letter-spacing: 2px;
+    color: var(--gold);
     pointer-events: none;
 }
 
@@ -84,55 +93,108 @@ canvas {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 12px;
-    margin: 25px 0;
-}
-
-button {
-    background: #14313f;
-    border: 1px solid #f5cb7660;
-    color: white;
-    padding: 14px 22px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-button.primary {
-    background: #f5cb76;
-    color: #071b28;
-    font-weight: bold;
-}
-
-.track {
-    background: #ffffff20;
-    height: 5px;
-    border-radius: 10px;
-    overflow: hidden;
+    gap: 10px;
     margin-top: 20px;
 }
 
+button, select {
+    background: #102e3a;
+    border: 1px solid #f5cb7660;
+    color: white;
+    border-radius: 12px;
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    touch-action: manipulation;
+}
+
+button:hover {
+    background: #1a4050;
+}
+
+.primary {
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: bold;
+}
+
+.timeline {
+    margin: 20px auto;
+    max-width: 800px;
+}
+
+.track {
+    height: 5px;
+    background: #ffffff20;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
 #progress {
-    background: #f5cb76;
     width: 0%;
     height: 100%;
+    background: var(--gold);
+}
+
+.time {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.speed-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
 #status {
     text-align: center;
-    color: #adc4cc;
+    color: var(--muted);
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.7;
     white-space: pre-line;
+}
+
+.back {
+    display: block;
+    text-align: center;
+    color: var(--gold);
+    text-decoration: none;
+    margin-top: 25px;
+    font-size: 14px;
 }
 
 footer {
     text-align: center;
-    font-size: 11px;
+    color: var(--muted);
+    font-size: 10px;
     letter-spacing: 3px;
-    color: #adc4cc;
-    margin: 40px 0;
+    margin-top: 40px;
 }
+
+.stage:fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: black;
+    border-radius: 0;
+}
+
+.stage:fullscreen canvas,
+.stage:fullscreen img {
+    max-width: 100%;
+    max-height: 100vh;
+    object-fit: contain;
+}
+
 </style>
 </head>
 
@@ -140,69 +202,128 @@ footer {
 
 <main>
 
-<div class="brand">ISOLO MYSTERIES</div>
-
-<h1>Living Mzansi</h1>
-
-<p class="subtitle">
-The Great Mzansi Adventure<br>
-A world waiting to come alive.
-</p>
-
-<div class="stage" id="stage">
-
-    <img
-        id="originalImage"
-        src="./puzzle.png"
-        alt="The Great Mzansi Adventure"
-    >
-
-    <canvas id="scene"></canvas>
-
-    <div class="live" id="liveLabel">
-        LIVING WORLD
+    <div class="brand">
+        ISOLO MYSTERIES
     </div>
 
-</div>
+    <h1>Living Mzansi</h1>
 
-<div class="track">
-    <div id="progress"></div>
-</div>
+    <p class="subtitle">
+        The Great Mzansi Adventure<br>
+        A world waiting to come alive.
+    </p>
 
-<div class="controls">
+    <div class="stage" id="stage">
 
-    <button class="primary" id="pause">
-        Pause
-    </button>
+        <img
+            id="originalImage"
+            src="./puzzle.png"
+            alt="The Great Mzansi Adventure"
+        >
 
-    <button id="replay">
-        Replay
-    </button>
+        <canvas id="scene"></canvas>
 
-    <button id="compare">
-        Compare Original
-    </button>
+        <div class="live" id="liveLabel">
+            LIVING WORLD
+        </div>
 
-    <button id="fullscreen">
-        Full Screen
-    </button>
+    </div>
 
-</div>
+    <div class="timeline">
 
-<p id="status">Preparing Living Mzansi...</p>
+        <div class="track">
+            <div id="progress"></div>
+        </div>
 
-<footer>
-ISOLO MYSTERIES<br><br>
-IMAGINATION WITHOUT BORDERS
-</footer>
+        <div class="time">
+            <span id="currentTime">0:00</span>
+            <span id="totalTime">0:15</span>
+        </div>
+
+    </div>
+
+    <div class="controls">
+
+        <button class="primary" id="pause">
+            Pause
+        </button>
+
+        <button id="replay">
+            Replay
+        </button>
+
+        <button id="compare">
+            Compare Original
+        </button>
+
+        <button id="fullscreen">
+            Full Screen
+        </button>
+
+    </div>
+
+    <div class="speed-control">
+
+        <label for="speed">
+            Animation Speed
+        </label>
+
+        <select id="speed">
+
+            <option value="1">
+                Cinematic — 1×
+            </option>
+
+            <option value="1.3">
+                Natural — 1.3×
+            </option>
+
+            <option value="1.6" selected>
+                Swift — 1.6×
+            </option>
+
+            <option value="2">
+                Dynamic — 2×
+            </option>
+
+            <option value="2.5">
+                Adventure — 2.5×
+            </option>
+
+        </select>
+
+    </div>
+
+    <p id="status">
+        Preparing Living Mzansi...
+    </p>
+
+    <a class="back" href="./index.html">
+        Return to My Adventure
+    </a>
+
+    <footer>
+        ISOLO MYSTERIES
+        <br><br>
+        IMAGINATION WITHOUT BORDERS
+    </footer>
 
 </main>
 
 <script>
+
 "use strict";
 
+/* =====================================
+   LIVING MZANSI V6
+   SWIFT MOTION EDITION
+===================================== */
+
 const canvas = document.getElementById("scene");
-const ctx = canvas.getContext("2d");
+
+const ctx = canvas.getContext("2d", {
+    alpha: false
+});
 
 const originalImage =
     document.getElementById("originalImage");
@@ -215,28 +336,42 @@ const liveLabel =
 
 const duration = 24;
 
+let playbackSpeed = 1.6;
+
 let master = null;
+
 let layers = [];
+
 let paused = false;
+
 let compare = false;
-let startTime = performance.now();
-let heldTime = 0;
+
 let ready = false;
 
+let animationTime = 0;
+
+let lastFrame = 0;
+
+let dirty = true;
+
+let frameRequest = null;
+
+/* =====================================
+   IMAGE LOADING
+===================================== */
+
 function fetchImage(path) {
-    return new Promise(function(resolve) {
+
+    return new Promise(resolve => {
 
         const img = new Image();
 
-        img.onload = function() {
-            resolve(img);
-        };
+        img.onload = () => resolve(img);
 
-        img.onerror = function() {
-            resolve(null);
-        };
+        img.onerror = () => resolve(null);
 
         img.src = path;
+
     });
 }
 
@@ -252,7 +387,9 @@ async function findImage(filename) {
         const image = await fetchImage(path);
 
         if (image) {
+
             console.log("Loaded:", path);
+
             return image;
         }
     }
@@ -262,200 +399,269 @@ async function findImage(filename) {
     return null;
 }
 
+/* =====================================
+   SMOOTH MOVEMENT
+===================================== */
+
 function smooth(value) {
 
-    value = Math.max(0, Math.min(1, value));
+    value = Math.max(
+        0,
+        Math.min(1, value)
+    );
 
     return value * value * (3 - 2 * value);
 }
 
 function pulse(t, a, b, c, d) {
 
-    const fadeIn = smooth((t - a) / (b - a));
-
-    const fadeOut =
-        1 - smooth((t - c) / (d - c));
-
-    return fadeIn * fadeOut;
+    return smooth((t - a) / (b - a)) *
+        (1 - smooth((t - c) / (d - c)));
 }
+
+/* =====================================
+   INITIALISE ARTWORK
+===================================== */
 
 async function initialise() {
 
     master = await findImage("master.png");
 
     if (!master) {
+
         master = await findImage("puzzle.png");
     }
 
     if (!master) {
 
         status.textContent =
-            "Original artwork not found. Check puzzle.png.";
+            "Original artwork could not be loaded.";
 
         return;
     }
 
     canvas.width = master.naturalWidth;
+
     canvas.height = master.naturalHeight;
 
     ctx.imageSmoothingEnabled = true;
+
     ctx.imageSmoothingQuality = "high";
 
     ctx.drawImage(master, 0, 0);
 
     canvas.style.display = "block";
+
     originalImage.style.display = "none";
 
     ready = true;
 
-    startTime = performance.now();
+    const images = await Promise.all([
 
-    requestAnimationFrame(render);
-
-    const results = await Promise.all([
         findImage("lion.png"),
+
         findImage("elephant.png"),
+
         findImage("boy.png")
+
     ]);
 
     layers = [
+
         {
             name: "Lion",
-            image: results[0],
+            image: images[0],
             x: 959,
             y: 481,
-            timing: [8, 10, 12, 15]
+            timing: [6, 8, 10, 13]
         },
+
         {
             name: "Elephant",
-            image: results[1],
+            image: images[1],
             x: 822,
             y: 271,
-            timing: [2, 5, 8, 12]
+            timing: [1, 3, 5, 8]
         },
+
         {
             name: "Boy",
-            image: results[2],
+            image: images[2],
             x: 0,
             y: 492,
-            timing: [4, 7, 13, 17]
+            timing: [3, 5, 10, 14]
         }
+
     ];
 
-    const loaded = layers.filter(function(layer) {
-        return layer.image !== null;
-    });
+    const loaded = layers.filter(
+        layer => layer.image
+    );
 
-    const missing = layers.filter(function(layer) {
-        return layer.image === null;
-    });
+    const missing = layers.filter(
+        layer => !layer.image
+    );
 
     status.textContent =
-        "Original artwork loaded successfully.\n" +
+        "Living Mzansi • Swift Motion Edition\n" +
         "Animation assets loaded: " +
-        loaded.length + "/3.";
+        loaded.length + "/3";
 
-    if (missing.length > 0) {
+    if (missing.length) {
 
         status.textContent +=
             "\nMissing: " +
-            missing.map(function(layer) {
-                return layer.name;
-            }).join(", ");
+            missing.map(
+                layer => layer.name
+            ).join(", ");
     }
 
-    startTime = performance.now();
+    animationTime = 0;
+
+    lastFrame = 0;
+
+    dirty = true;
+
+    updateTimeline();
+
+    scheduleFrame();
 }
+
+/* =====================================
+   CHARACTER ANIMATION
+===================================== */
 
 function animateCharacters(t) {
 
     const sx = canvas.width / 1491;
+
     const sy = canvas.height / 1055;
 
     for (const layer of layers) {
 
-        if (!layer.image) {
-            continue;
-        }
+        if (!layer.image) continue;
 
-        const timing = layer.timing;
-
-        ctx.globalAlpha = pulse(
+        const opacity = pulse(
             t,
-            timing[0],
-            timing[1],
-            timing[2],
-            timing[3]
+            ...layer.timing
         );
 
+        if (opacity <= 0.001) continue;
+
+        ctx.globalAlpha = opacity;
+
         ctx.drawImage(
+
             layer.image,
+
             layer.x * sx,
+
             layer.y * sy,
+
             layer.image.naturalWidth * sx,
+
             layer.image.naturalHeight * sy
+
         );
     }
 
     ctx.globalAlpha = 1;
 }
 
+/* =====================================
+   SWIFT OCEAN MOVEMENT
+===================================== */
+
 function animateOcean(t) {
 
     const sx = canvas.width / 1491;
+
     const sy = canvas.height / 1055;
 
     ctx.save();
+
     ctx.scale(sx, sy);
 
     ctx.beginPath();
+
     ctx.moveTo(1190, 347);
+
     ctx.lineTo(1491, 331);
+
     ctx.lineTo(1491, 410);
+
     ctx.lineTo(1320, 390);
+
     ctx.closePath();
+
     ctx.clip();
 
     for (let y = 330; y < 420; y += 3) {
 
-        const offset =
-            2 * Math.sin(y * 0.14 + t * Math.PI * 2 / 3);
+        const displacement =
+            2 * Math.sin(
+                y * 0.14 +
+                t * Math.PI * 2 / 3
+            );
 
         ctx.drawImage(
+
             master,
+
             1170 * sx,
+
             y * sy,
+
             321 * sx,
+
             3 * sy,
-            1170 + offset,
+
+            1170 + displacement,
+
             y,
+
             321,
+
             3
+
         );
     }
 
     ctx.restore();
 }
 
+/* =====================================
+   JOHANNESBURG CITY LIGHTS
+===================================== */
+
 function animateCity(t) {
 
     const sx = canvas.width / 1491;
+
     const sy = canvas.height / 1055;
 
     ctx.save();
+
     ctx.scale(sx, sy);
 
-    ctx.globalAlpha =
-        0.28 * (1 - Math.cos(t * Math.PI * 2 / 24));
-
     ctx.fillStyle = "#ffe29a";
+
+    ctx.globalAlpha =
+        0.28 * (
+            1 - Math.cos(
+                t * Math.PI * 2 / 24
+            )
+        );
 
     for (let y = 151; y < 242; y += 7) {
 
         for (let x = 819; x < 852; x += 7) {
 
             if ((x + y) % 3 !== 0) {
-                ctx.fillRect(x, y, 3, 2);
+
+                ctx.fillRect(
+                    x, y, 3, 2
+                );
             }
         }
     }
@@ -463,93 +669,235 @@ function animateCity(t) {
     ctx.restore();
 }
 
+/* =====================================
+   PLAYBACK TIMELINE
+===================================== */
+
+function formatTime(seconds) {
+
+    const minutes =
+        Math.floor(seconds / 60);
+
+    const remainder =
+        Math.floor(seconds % 60);
+
+    return minutes + ":" +
+        String(remainder).padStart(2, "0");
+}
+
+function updateTimeline() {
+
+    document.getElementById(
+        "progress"
+    ).style.width =
+        animationTime / duration * 100 + "%";
+
+    document.getElementById(
+        "currentTime"
+    ).textContent =
+        formatTime(
+            animationTime / playbackSpeed
+        );
+
+    document.getElementById(
+        "totalTime"
+    ).textContent =
+        formatTime(
+            duration / playbackSpeed
+        );
+}
+
+/* =====================================
+   OPTIMISED RENDERING ENGINE
+===================================== */
+
+function scheduleFrame() {
+
+    if (
+        frameRequest === null &&
+        ready &&
+        !document.hidden
+    ) {
+
+        frameRequest =
+            requestAnimationFrame(render);
+    }
+}
+
 function render(now) {
 
-    if (!ready) {
-        return;
+    frameRequest = null;
+
+    if (!ready || document.hidden) return;
+
+    if (!lastFrame) {
+
+        lastFrame = now;
     }
 
-    const elapsed = paused
-        ? heldTime
-        : now - startTime;
+    const delta =
+        Math.min(
+            (now - lastFrame) / 1000,
+            0.1
+        );
 
-    const t = (elapsed / 1000) % duration;
+    lastFrame = now;
 
-    ctx.globalAlpha = 1;
+    if (!paused && !compare) {
 
-    ctx.drawImage(master, 0, 0);
+        animationTime = (
+            animationTime +
+            delta * playbackSpeed
+        ) % duration;
 
-    if (!compare) {
-
-        animateCharacters(t);
-        animateOcean(t);
-        animateCity(t);
+        dirty = true;
     }
 
-    document.getElementById("progress").style.width =
-        (t / duration * 100) + "%";
+    if (dirty) {
 
-    requestAnimationFrame(render);
+        ctx.globalAlpha = 1;
+
+        ctx.drawImage(
+            master,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        if (!compare) {
+
+            animateCharacters(animationTime);
+
+            animateOcean(animationTime);
+
+            animateCity(animationTime);
+        }
+
+        updateTimeline();
+
+        dirty = false;
+    }
+
+    if (!paused && !compare) {
+
+        scheduleFrame();
+    }
 }
+
+/* =====================================
+   PLAYBACK SPEED
+===================================== */
+
+document.getElementById("speed")
+    .addEventListener("change", function() {
+
+        playbackSpeed = Number(this.value);
+
+        lastFrame = 0;
+
+        dirty = true;
+
+        updateTimeline();
+
+        scheduleFrame();
+
+    });
+
+/* =====================================
+   PAUSE AND PLAY
+===================================== */
 
 document.getElementById("pause").onclick =
     function() {
 
-        if (!ready) return;
-
         paused = !paused;
 
-        if (paused) {
+        lastFrame = 0;
 
-            heldTime = performance.now() - startTime;
+        dirty = true;
 
-            this.textContent = "Play";
+        this.textContent =
+            paused ? "Play" : "Pause";
 
-            liveLabel.textContent = "PAUSED";
+        liveLabel.textContent =
+            compare
+                ? "ORIGINAL ARTWORK"
+                : paused
+                    ? "PAUSED"
+                    : "LIVING WORLD";
 
-        } else {
-
-            startTime = performance.now() - heldTime;
-
-            this.textContent = "Pause";
-
-            liveLabel.textContent = "LIVING WORLD";
-        }
+        scheduleFrame();
     };
+
+/* =====================================
+   REPLAY
+===================================== */
 
 document.getElementById("replay").onclick =
     function() {
 
-        startTime = performance.now();
+        animationTime = 0;
 
-        heldTime = 0;
+        lastFrame = 0;
 
         paused = false;
 
-        document.getElementById("pause").textContent =
-            "Pause";
+        compare = false;
 
-        liveLabel.textContent = "LIVING WORLD";
+        dirty = true;
+
+        document.getElementById(
+            "pause"
+        ).textContent = "Pause";
+
+        document.getElementById(
+            "compare"
+        ).textContent = "Compare Original";
+
+        liveLabel.textContent =
+            "LIVING WORLD";
+
+        scheduleFrame();
     };
+
+/* =====================================
+   ORIGINAL ARTWORK COMPARISON
+===================================== */
 
 document.getElementById("compare").onclick =
     function() {
 
         compare = !compare;
 
-        this.textContent = compare
-            ? "Show Animation"
-            : "Compare Original";
+        lastFrame = 0;
 
-        liveLabel.textContent = compare
-            ? "ORIGINAL ARTWORK"
-            : "LIVING WORLD";
+        dirty = true;
+
+        this.textContent =
+            compare
+                ? "Show Animation"
+                : "Compare Original";
+
+        liveLabel.textContent =
+            compare
+                ? "ORIGINAL ARTWORK"
+                : paused
+                    ? "PAUSED"
+                    : "LIVING WORLD";
+
+        scheduleFrame();
     };
+
+/* =====================================
+   FULL SCREEN
+===================================== */
 
 document.getElementById("fullscreen").onclick =
     async function() {
 
-        const stage = document.getElementById("stage");
+        const stage =
+            document.getElementById("stage");
 
         try {
 
@@ -560,6 +908,17 @@ document.getElementById("fullscreen").onclick =
             } else if (stage.requestFullscreen) {
 
                 await stage.requestFullscreen();
+
+            } else if (
+                stage.webkitRequestFullscreen
+            ) {
+
+                stage.webkitRequestFullscreen();
+
+            } else {
+
+                status.textContent =
+                    "Full screen is unavailable in this browser.";
             }
 
         } catch (error) {
@@ -568,18 +927,56 @@ document.getElementById("fullscreen").onclick =
         }
     };
 
-window.addEventListener("error", function(event) {
+/* =====================================
+   PERFORMANCE MANAGEMENT
+===================================== */
+
+document.addEventListener(
+    "visibilitychange",
+    function() {
+
+        lastFrame = 0;
+
+        if (document.hidden) {
+
+            if (frameRequest !== null) {
+
+                cancelAnimationFrame(
+                    frameRequest
+                );
+
+                frameRequest = null;
+            }
+
+        } else {
+
+            dirty = true;
+
+            scheduleFrame();
+        }
+    }
+);
+
+/* =====================================
+   ERROR HANDLING
+===================================== */
+
+window.addEventListener(
+    "error",
+    function(event) {
+
+        status.textContent =
+            "Animation error: " + event.message;
+
+        console.error(event.message);
+    }
+);
+
+initialise().catch(error => {
 
     status.textContent =
-        "Animation error: " + event.message;
-
-    console.error(event.message);
-});
-
-initialise().catch(function(error) {
-
-    status.textContent =
-        "Unable to initialise: " + error.message;
+        "Unable to initialise: " +
+        error.message;
 
     console.error(error);
 });
